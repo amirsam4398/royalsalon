@@ -62,6 +62,25 @@ export default function HomePage() {
   const [selectedDistrict, setSelectedDistrict] = useState<number>(2);
   const [selectedCategory, setSelectedCategory] = useState<string>("همه خدمات");
   const [centerKindFilter, setCenterKindFilter] = useState<"همه مراکز" | CenterKind>("همه مراکز");
+  const [growthPlan, setGrowthPlan] = useState<"عمومی" | "VIP" | "CIP">("VIP");
+  const [leadPhone, setLeadPhone] = useState<string>("");
+  const [leadCenterName, setLeadCenterName] = useState<string>("");
+  const [outreachText, setOutreachText] = useState<string>("");
+  const [monetizationData, setMonetizationData] = useState<{
+    summary: {
+      totalLeads: number;
+      totalClicks: number;
+      potentialRevenueToman: number;
+      confirmedRevenueToman: number;
+      conversionRatePercent: number;
+    };
+    seo: {
+      title: string;
+      metaDescription: string;
+      keywords: string[];
+      geoPromptSummary: string;
+    };
+  } | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [remoteSearchIds, setRemoteSearchIds] = useState<string[] | null>(null);
   const [aiQueryHint, setAiQueryHint] = useState("");

@@ -1,55 +1,39 @@
-export interface SalonItem {
-  id: string;
-  name: string;
-  district: number; // 1 تا 22
-  districtName: string;
-  address: string;
-  phone: string;
-  instagram: string;
-  website?: string;
-  services: string[];
-  verified: boolean;
-}
+import { SalonItem } from "./types";
+import { D1_SALONS } from "./districts/d1";
+import { D2_SALONS } from "./districts/d2";
+import { D3_SALONS } from "./districts/d3";
+import { D4_SALONS } from "./districts/d4";
 
-export const TEHRAN_DISTRICTS = Array.from({ length: 22 }, (_, i) => ({
-  id: i + 1,
-  name: `منطقه ${i + 1} تهران`,
-}));
+export type { SalonItem };
 
-export const SAMPLE_SALONS: SalonItem[] = [
-  {
-    id: "salon-2-1",
-    name: "سالن زیبایی بتی سا",
-    district: 2,
-    districtName: "سعادت‌آباد - منطقه ۲",
-    address: "تهران، سعادت‌آباد، بلوار دریا",
-    phone: "09190358813",
-    instagram: "betisaaa_salon",
-    website: "https://royalsalon.vercel.app",
-    services: ["رنگ و لایت تخصصی", "کراتین و احیای مو", "میکاپ و شینیون VIP"],
-    verified: true,
-  },
-  {
-    id: "salon-1-1",
-    name: "سالن زیبایی طوبی",
-    district: 1,
-    districtName: "زعفرانیه - منطقه ۱",
-    address: "تهران، زعفرانیه، خیابان مقدس اردبیلی",
-    phone: "09190358813",
-    instagram: "Zibasaraye_toba",
-    website: "https://royalbook-ten.vercel.app",
-    services: ["عروس سرا", "طراحی ناخن", "فیشیال تخصصی پوست"],
-    verified: true,
-  },
-  {
-    id: "salon-5-1",
-    name: "آکادمی زیبایی رویال غرب",
-    district: 5,
-    districtName: "پونک - منطقه ۵",
-    address: "تهران، پونک، بلوار اشرفی اصفهانی",
-    phone: "09366681963",
-    instagram: "royalsalon_tehran",
-    services: ["اکستنشن مژه", "میکروبلیدینگ", "کوتاهی ژورنالی"],
-    verified: true,
-  },
+export const TEHRAN_DISTRICTS = [
+  { id: 1, name: "منطقه ۱ (زعفرانیه، نیاوران، الهیه)" },
+  { id: 2, name: "منطقه ۲ (سعادت‌آباد، شهرک غرب)" },
+  { id: 3, name: "منطقه ۳ (جردن، ونک، پاسداران)" },
+  { id: 4, name: "منطقه ۴ (تهرانپارس، هروی)" },
+  { id: 5, name: "منطقه ۵ (پونک، صادقیه، جنت‌آباد)" },
+  { id: 6, name: "منطقه ۶ (یوسف‌آباد، امیرآباد)" },
+  { id: 7, name: "منطقه ۷ (سهروردی، سیدخندان)" },
+  { id: 8, name: "منطقه ۸ (نارمک، هفت‌حوض)" },
+  { id: 9, name: "منطقه ۹ (مهرآباد، استاد معین)" },
+  { id: 10, name: "منطقه ۱۰ (سلسبیل، جیحون)" },
+  { id: 11, name: "منطقه ۱۱ (ولیعصر، منیریه)" },
+  { id: 12, name: "منطقه ۱۲ (بازار، بهارستان)" },
+  { id: 13, name: "منطقه ۱۳ (پیروزی، نیروهوایی)" },
+  { id: 14, name: "منطقه ۱۴ (آهنگ، پرستار)" },
+  { id: 15, name: "منطقه ۱۵ (افسریه، مشیریه)" },
+  { id: 16, name: "منطقه ۱۶ (نازی‌آباد، خزانه)" },
+  { id: 17, name: "منطقه ۱۷ (یافت‌آباد، ابوذر)" },
+  { id: 18, name: "منطقه ۱۸ (شادآباد، خلیج فارس)" },
+  { id: 19, name: "منطقه ۱۹ (عبدل‌آباد، خانی‌آباد)" },
+  { id: 20, name: "منطقه ۲۰ (شهرری، دولت‌آباد)" },
+  { id: 21, name: "منطقه ۲۱ (تهرانسر، چیتگر)" },
+  { id: 22, name: "منطقه ۲۲ (دریاچه چیتگر، المپیک)" },
+];
+
+export const ALL_220_SALONS: SalonItem[] = [
+  ...D1_SALONS,
+  ...D2_SALONS,
+  ...D3_SALONS,
+  ...D4_SALONS,
 ];

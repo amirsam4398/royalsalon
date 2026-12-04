@@ -1,52 +1,54 @@
-import { SAMPLE_SALONS } from "@/modules/salons-22/data";
+import { ALL_220_SALONS, TEHRAN_DISTRICTS } from "@/modules/salons-22/data";
 
 export function generateRoyalSalonJsonLd(baseUrl: string) {
+  const topSalons = ALL_220_SALONS.slice(0, 30).map((salon, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    item: {
+      "@type": "BeautySalon",
+      name: salon.name,
+      areaServed: {
+        "@type": "AdministrativeArea",
+        name: salon.districtName,
+      },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: salon.address,
+        addressLocality: "تهران",
+        addressRegion: "استان تهران",
+        addressCountry: "IR",
+      },
+      telephone: salon.phone || "+989366681963",
+      sameAs: [
+        salon.instagram ? `https://instagram.com/${salon.instagram}` : null,
+        salon.website || null,
+      ].filter(Boolean),
+      knowsAbout: salon.services,
+    },
+  }));
+
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebSite",
-        "@id": `${baseUrl}/#website`,
+        "@type": "Organization",
+        "@id": `${baseUrl}/#organization`,
+        name: "رویال سالن | Royal Salon",
         url: baseUrl,
-        name: "رویال سالن | پلتفرم هوشمند سئو، GEO و معرفی سالن‌های زیبایی تهران",
         description:
-          "مرجع تخصصی رشد پیج اینستاگرام، سئو وب‌سایت و معرفی برترین سالن‌های زیبایی در ۲۲ منطقه تهران",
-        inLanguage: "fa-IR",
-      },
-      {
-        "@type": "ItemList",
-        name: "فهرست سالن‌های زیبایی منتخب ۲۲ منطقه تهران",
-        numberOfItems: SAMPLE_SALONS.length,
-        itemListElement: SAMPLE_SALONS.map((salon, index) => ({
-          "@type": "ListItem",
-          position: index + 1,
-          item: {
-            "@type": "BeautySalon",
-            name: salon.name,
-            address: {
-              "@type": "PostalAddress",
-              addressLocality: "تهران",
-              addressRegion: salon.districtName,
-              streetAddress: salon.address,
-              addressCountry: "IR",
-            },
-            telephone: salon.phone,
-            sameAs: [`https://instagram.com/${salon.instagram}`],
-          },
+          "مرجع جامع معرفی سالن‌های زیبایی در ۲۲ منطقه تهران همراه با جستجوی شعاعی ۱۰۰ متر تا ۵۰ کیلومتر، نبض سئو و GEO و میز هوشمند مشتری.",
+        telephone: "+989366681963",
+        areaServed: TEHRAN_DISTRICTS.map((d) => ({
+          "@type": "AdministrativeArea",
+          name: d.name,
         })),
       },
       {
-        "@type": "FAQPage",
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "رویال سالن چگونه باعث افزایش مشتری سالن‌های زیبایی می‌شود؟",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "رویال سالن با بهینه‌سازی هم‌زمان پیج اینستاگرام، سئوی محلی (Local SEO) و ساختار GEO برای موتورهای هوش مصنوعی، سالن‌های زیبایی را در جستجوهای هر ۲۲ منطقه تهران در رتبه اول دیده‌شدن قرار می‌دهد.",
-            },
-          },
-        ],
+        "@type": "ItemList",
+        "@id": `${baseUrl}/#salons-list`,
+        name: "لیست سالن‌های زیبایی ۲۲ منطقه تهران",
+        numberOfItems: ALL_220_SALONS.length,
+        itemListElement: topSalons,
       },
     ],
   };

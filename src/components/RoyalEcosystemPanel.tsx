@@ -48,7 +48,7 @@ export default function RoyalEcosystemPanel() {
         !q ||
         item.name.toLowerCase().includes(q) ||
         item.districtName.toLowerCase().includes(q) ||
-        item.services.some((s) => s.toLowerCase().includes(q));
+        item.services.some((s: string) => s.toLowerCase().includes(q));
       return okKind && okTier && okSearch;
     });
 
@@ -385,7 +385,7 @@ export default function RoyalEcosystemPanel() {
                 </div>
 
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "8px" }}>
-                  {item.services.map((srv) => (
+                  {item.services.map((srv: string) => (
                     <span
                       key={srv}
                       style={{ fontSize: "10px", background: "#fdf2f8", color: "#9d174d", padding: "2px 7px", borderRadius: "8px" }}

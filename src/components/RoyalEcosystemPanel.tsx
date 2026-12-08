@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import TrendDemandDistributedSection from "./TrendDemandDistributedSection";
 import { RICH_DIRECTORY_ENTRIES, DirectoryCenter } from "@/modules/salons-22/centers";
 
 export default function RoyalEcosystemPanel() {
@@ -560,6 +561,7 @@ export default function RoyalEcosystemPanel() {
           </div>
         )}
       </section>
+      <TrendDemandDistributedSection placement="geo" />
     </div>
   );
 }

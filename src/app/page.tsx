@@ -1,3 +1,4 @@
+<div id="royal-v2-banner" style={{background:"#831843",color:"#fff",padding:"10px 14px",fontWeight:900,fontSize:"13px",textAlign:"center"}}>نسخه جدید رویال سالن فعال است — بتی سا CIP پنج ستاره + کلینیک‌ها و ثبت آگهی</div>
 "use client";
 export const dynamic = "force-dynamic";
 import RoyalEcosystemPanel from "@/components/RoyalEcosystemPanel";

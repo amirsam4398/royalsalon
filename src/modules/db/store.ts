@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { getCloudSyncConfig, pullSnapshotFromUpstash, pushSnapshotToUpstash } from "./cloud-bridge";
 
 export type PlanTier = "عمومی" | "VIP" | "CIP";
 
@@ -118,11 +119,27 @@ function persistDb(state: DatabaseState): DatabaseState {
   } catch {
     // در محیط‌های محدود به حافظه از MEMORY_FALLBACK استفاده می‌شود
   }
+  const cfg = getCloudSyncConfig();
+  if (cfg.enabled && cfg.provider === "upstash-rest") {
+    void pushSnapshotToUpstash("royalsalon:state", next);
+  }
   return next;
 }
 
 export function readDb(): DatabaseState {
   return ensureDbFile();
+}
+
+export async function syncDbWithCloud(): Promise<DatabaseState> {
+  const local = ensureDbFile();
+  const cfg = getCloudSyncConfig();
+  if (!cfg.enabled || cfg.provider !== "upstash-rest") return local;
+  const remote = await pullSnapshotFromUpstash<DatabaseState>("royalsalon:state");
+  if (remote && remote.updatedAt && remote.updatedAt > local.updatedAt) {
+    return persistDb(remote);
+  }
+  await pushSnapshotToUpstash("royalsalon:state", local);
+  return local;
 }
 
 export function addCenterToDb(

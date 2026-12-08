@@ -58,17 +58,17 @@ export default function RoyalEcosystemPanel() {
       if (a?.seoGeo247) return -1;
       if (b?.seoGeo247) return 1;
       const rank = { CIP: 3, VIP: 2, عمومی: 1 };
-      return rank[b?.tier] - rank[a?.tier] || b.seoScore - a.seoScore;
+      return rank[b?.tier] - rank[a?.tier] || b?.seoScore ?? 0 - a?.seoScore ?? 0;
     });
   }, [entries, kindFilter, tierFilter, searchQuery]);
 
   const totalSalons = entries.filter((e) => e.kind === "سالن زیبایی").length;
   const totalClinics = entries.filter((e) => e.kind === "کلینیک زیبایی").length;
   const avgSeo = Math.round(
-    entries.reduce((acc, e) => acc + e.seoScore, 0) / Math.max(1, entries.length)
+    entries.reduce((acc, e) => acc + e?.seoScore ?? 0, 0) / Math.max(1, entries.length)
   );
   const avgGeo = Math.round(
-    entries.reduce((acc, e) => acc + e.geoScore, 0) / Math.max(1, entries.length)
+    entries.reduce((acc, e) => acc + e?.geoScore ?? 0, 0) / Math.max(1, entries.length)
   );
 
   return (
@@ -361,7 +361,7 @@ export default function RoyalEcosystemPanel() {
                     {item.kind} • {item?.tier} • {"★".repeat((item.stars ?? 4))}
                   </span>
                   <span style={{ fontSize: "10px", background: "#f1f5f9", color: "#0f172a", padding: "2px 8px", borderRadius: "999px" }}>
-                    SEO {item.seoScore} | GEO {item.geoScore}
+                    SEO {item?.seoScore ?? 0} | GEO {item?.geoScore ?? 0}
                   </span>
                 </div>
 

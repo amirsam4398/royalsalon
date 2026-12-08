@@ -1,3 +1,5 @@
+export type CenterKind = "سالن زیبایی" | "کلینیک زیبایی";
+
 export interface DirectoryCenter {
   id: string;
   name: string;
@@ -17,6 +19,7 @@ export interface DirectoryCenter {
   services: string[];
   sampleTitle: string;
   sampleImage: string;
+  website?: string;
   isBetisaFlagship?: boolean;
 }
 

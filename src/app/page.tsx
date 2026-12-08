@@ -6,6 +6,7 @@ import SalonCard from "@/components/SalonCard";
 import InteractiveRadiusMap from "@/components/InteractiveRadiusMap";
 import { ALL_220_SALONS, TEHRAN_DISTRICTS } from "@/modules/salons-22/data";
 import { ALL_DIRECTORY_CENTERS, CenterKind } from "@/modules/salons-22/centers";
+import { buildLeadsAndPollsDocReport, buildLeadsCsv, buildPollsCsv } from "@/modules/export/leads-polls-export";
 import { DISTRICT_COORDS } from "@/modules/salons-22/coords";
 import { generateRoyalSalonJsonLd } from "@/modules/seo-geo/schema";
 import { SERVICE_CATEGORIES, buildSalonSeoBrief } from "@/modules/seo-geo/pulse";
@@ -89,7 +90,9 @@ export default function HomePage() {
   const [pollRating, setPollRating] = useState<number>(5);
   const [pollComment, setPollComment] = useState<string>("");
   const [pollSummary, setPollSummary] = useState<{ totalVotes: number; averageRating: number }>({ totalVotes: 0, averageRating: 0 });
-  const [recentPolls, setRecentPolls] = useState<Array<{ id: string; centerName: string; rating: number; comment: string }>>([]);
+  const [recentPolls, setRecentPolls] = useState<Array<{ id: string; centerName: string; rating: number; comment: string; createdAt?: string }>>([]);
+  const [allLeads, setAllLeads] = useState<Array<{ id: string; centerName: string; kind: "سالن زیبایی" | "کلینیک زیبایی"; districtName: string; phone: string; email?: string; plan: "عمومی" | "VIP" | "CIP"; amountToman: number; channel: "سایت" | "بله" | "واتساپ" | "تلفن"; status: "جدید" | "در حال پیگیری" | "تایید شده"; createdAt: string }>>([]);
+  const [geoExtra, setGeoExtra] = useState<{ geoChecklist: string[]; sampleAiQueries: string[] } | null>(null);
   const [monetizationData, setMonetizationData] = useState<{
     summary: {
       totalLeads: number;

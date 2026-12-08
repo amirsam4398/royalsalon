@@ -72,6 +72,12 @@ export default function HomePage() {
   const [regSampleTitle, setRegSampleTitle] = useState<string>("");
   const [regSampleUrl, setRegSampleUrl] = useState<string>("");
   const [regStatusMsg, setRegStatusMsg] = useState<string>("");
+  const [portCenterName, setPortCenterName] = useState<string>("");
+  const [portTitle, setPortTitle] = useState<string>("");
+  const [portCategory, setPortCategory] = useState<string>("رنگ و بالیاژ");
+  const [portImageUrl, setPortImageUrl] = useState<string>("");
+  const [portNote, setPortNote] = useState<string>("");
+  const [portItems, setPortItems] = useState<Array<{ id: string; centerName: string; title: string; category: string; imageUrl: string; note?: string }>>([]);
   const [pageInput, setPageInput] = useState<string>("");
   const [competitorScope, setCompetitorScope] = useState<"محلی" | "استانی" | "کشوری">("محلی");
   const [auditReport, setAuditReport] = useState<{

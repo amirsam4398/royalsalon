@@ -1106,3 +1106,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+<RoyalEcosystemPanel />

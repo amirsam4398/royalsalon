@@ -20,6 +20,9 @@ export interface DirectoryCenter {
   sampleTitle: string;
   sampleImage: string;
   website?: string;
+  lat?: number;
+  lng?: number;
+  website?: string;
   isBetisaFlagship?: boolean;
 }
 
@@ -326,3 +329,5 @@ export const RICH_DIRECTORY_ENTRIES: DirectoryCenter[] = [
     sampleImage: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
   }
 ];
+
+export const ALL_DIRECTORY_CENTERS: DirectoryCenter[] = RICH_DIRECTORY_ENTRIES;

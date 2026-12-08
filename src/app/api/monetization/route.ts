@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
 import {
   addCenterToDb,
   addLeadToDb,
   addPollVoteToDb,
   addPortfolioSampleToDb,
-  DatabaseState,
+  addReservationToDb,
   PlanTier,
   readDb,
   recordClickInDb,
@@ -19,27 +17,17 @@ import {
   MONETIZATION_PLANS,
 } from "@/modules/monetization/engine";
 import { CenterKind } from "@/modules/salons-22/centers";
+import { getRankedEcosystemCenters } from "@/modules/salons-22/ecosystem";
+import {
+  encryptAdminPayload,
+  verifyAdminPasscode,
+} from "@/modules/security/pqc-vault";
 
 const SUPPORT_PHONE = "09366681963";
-const DB_FILE = path.join(process.cwd(), "data", "royalsalon-db.json");
-
-function saveUpdatedDb(state: DatabaseState) {
-  try {
-    const dir = path.dirname(DB_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(
-      DB_FILE,
-      JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2),
-      "utf8"
-    );
-  } catch {
-    // در محیط محدود به حافظه خطا نمی‌دهد
-  }
-}
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const districtId = Number(searchParams.get("district") || "8") || 8;
+  const districtId = Number(searchParams.get("district") || "2") || 2;
   const districtName =
     searchParams.get("districtName") || `منطقه ${districtId} تهران`;
   const kindParam = searchParams.get("kind");
@@ -55,6 +43,18 @@ export async function GET(req: NextRequest) {
     clicksByTarget: db.clicksByTarget,
   });
 
+  const paidPlansByName: Record<string, PlanTier> = {};
+  for (const lead of db.leads) {
+    if (lead.status === "تایید شده" || lead.plan === "CIP" || lead.plan === "VIP") {
+      paidPlansByName[lead.centerName] = lead.plan;
+    }
+  }
+
+  const rankedCenters = getRankedEcosystemCenters({
+    polls: db.polls,
+    paidPlansByName,
+  });
+
   const avgRating =
     db.polls.length > 0
       ? Number(
@@ -63,28 +63,50 @@ export async function GET(req: NextRequest) {
             db.polls.length
           ).toFixed(1)
         )
-      : 0;
+      : 5.0;
 
   const seo = buildAutoSeoPackage({
     districtId,
     districtName,
     kind,
     service,
+    averageRating: avgRating,
+    totalPolls: db.polls.length,
   });
+
+  // آمار ارجاع مشتری به تفکیک هر مرکز
+  const referralsByCenter: Record<string, number> = {};
+  for (const r of db.reservations) {
+    referralsByCenter[r.centerName] = (referralsByCenter[r.centerName] || 0) + 1;
+  }
 
   return NextResponse.json({
     ok: true,
     supportPhone: SUPPORT_PHONE,
     plans: Object.values(MONETIZATION_PLANS),
     summary,
-    leads: db.leads.slice(0, 20),
-    centers: db.centers.slice(0, 20),
+    rankedCenters: rankedCenters.slice(0, 60),
+    tierCounts: {
+      CIP: rankedCenters.filter((c) => c.tier === "CIP").length,
+      VIP: rankedCenters.filter((c) => c.tier === "VIP").length,
+      عمومی: rankedCenters.filter((c) => c.tier === "عمومی").length,
+      clinicsCount: rankedCenters.filter((c) => c.kind === "کلینیک زیبایی").length,
+      salonsCount: rankedCenters.filter((c) => c.kind === "سالن زیبایی").length,
+    },
+    betisa247Status: {
+      centerName: "بتی سا سالن (Betisa Salon) - VIP/CIP سعادت‌آباد",
+      tier: "CIP",
+      stars: 5,
+      seo247: "فعال (۲۴/۷ همگام‌سازی خودکار)",
+      geo247: "فعال (پاسخ‌دهی هوش مصنوعی ۲۴/۷)",
+    },
+    reservationsCount: db.reservations.length,
+    referralsByCenter,
     polls: db.polls.slice(0, 20),
     pollSummary: {
       totalVotes: db.polls.length,
       averageRating: avgRating,
     },
-    customCentersCount: db.centers.length,
     seo,
     updatedAt: db.updatedAt,
   });
@@ -94,6 +116,66 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const action = String(body?.action || "create_lead");
+
+    if (action === "admin_unlock") {
+      const passcode = String(body?.passcode || "");
+      if (!verifyAdminPasscode(passcode)) {
+        return NextResponse.json(
+          { ok: false, error: "کلید امنیتی مدیر نامعتبر است." },
+          { status: 403 }
+        );
+      }
+
+      const db = readDb();
+      const referralsByCenter: Record<string, number> = {};
+      for (const r of db.reservations) {
+        referralsByCenter[r.centerName] = (referralsByCenter[r.centerName] || 0) + 1;
+      }
+
+      const adminStats = {
+        totalReferredCustomers: db.reservations.length,
+        totalLeads: db.leads.length,
+        totalCenters: db.centers.length,
+        referralsByCenter,
+        recentReservations: db.reservations.slice(0, 30),
+        recentLeads: db.leads.slice(0, 30),
+      };
+
+      return NextResponse.json({
+        ok: true,
+        securityLayer: "HYBRID-PQC-SHA3-512-SHAKE256-AES256-GCM",
+        adminStats,
+        encryptedVault: encryptAdminPayload(adminStats),
+      });
+    }
+
+    if (action === "create_reservation") {
+      const customerName = String(body?.customerName || "").trim();
+      const customerPhone = String(body?.customerPhone || "").trim();
+      if (!customerName || !customerPhone) {
+        return NextResponse.json(
+          { ok: false, error: "نام و شماره تماس مشتری برای رزرو الزامی است." },
+          { status: 400 }
+        );
+      }
+      const reservation = addReservationToDb({
+        centerId: String(body?.centerId || "betisa-salon-cip-flagship"),
+        centerName: String(
+          body?.centerName || "بتی سا سالن (Betisa Salon) - VIP/CIP سعادت‌آباد"
+        ),
+        kind: body?.kind === "کلینیک زیبایی" ? "کلینیک زیبایی" : "سالن زیبایی",
+        districtName: String(body?.districtName || "منطقه ۲ (سعادت‌آباد، شهرک غرب)"),
+        customerName,
+        customerPhone,
+        service: String(body?.service || "رزرو خدمات زیبایی"),
+        preferredDate: String(body?.preferredDate || "نزدیک‌ترین زمان"),
+      });
+
+      return NextResponse.json({
+        ok: true,
+        reservation,
+      });
+    }
 
     if (action === "track_click") {
       const targetId = String(body?.targetId || "general");
@@ -111,7 +193,7 @@ export async function POST(req: NextRequest) {
       }
       const plan: PlanTier =
         body?.plan === "CIP" || body?.plan === "VIP" ? body.plan : "عمومی";
-      const districtName = String(body?.districtName || "منطقه ۸ تهران");
+      const districtName = String(body?.districtName || "منطقه ۲ (سعادت‌آباد)");
       const kind: CenterKind | "همه مراکز" =
         body?.kind === "سالن زیبایی" || body?.kind === "کلینیک زیبایی"
           ? body.kind
@@ -139,10 +221,7 @@ export async function POST(req: NextRequest) {
 
       if (!centerName || !title || !imageUrl) {
         return NextResponse.json(
-          {
-            ok: false,
-            error: "نام سالن/کلینیک، عنوان نمونه کار و لینک تصویر الزامی است.",
-          },
+          { ok: false, error: "نام مرکز، عنوان نمونه کار و لینک تصویر الزامی است." },
           { status: 400 }
         );
       }
@@ -183,7 +262,7 @@ export async function POST(req: NextRequest) {
                 db.polls.length
               ).toFixed(1)
             )
-          : 0;
+          : 5.0;
 
       return NextResponse.json({
         ok: true,
@@ -195,60 +274,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    if (action === "activate_plan") {
-      const plan: PlanTier = body?.plan === "CIP" ? "CIP" : "VIP";
-      const targetName = String(body?.centerName || "").trim();
-      const leadId = String(body?.leadId || "").trim();
-      const db = readDb();
-
-      const idx = db.leads.findIndex(
-        (item) =>
-          (leadId && item.id === leadId) ||
-          (targetName && item.centerName.includes(targetName))
-      );
-
-      if (idx >= 0) {
-        db.leads[idx] = {
-          ...db.leads[idx],
-          plan,
-          amountToman: MONETIZATION_PLANS[plan].priceToman,
-          status: "تایید شده",
-        };
-        saveUpdatedDb(db);
-        return NextResponse.json({
-          ok: true,
-          activatedPlan: plan,
-          supportPhone: SUPPORT_PHONE,
-          lead: db.leads[idx],
-        });
-      }
-
-      const activatedLead = addLeadToDb({
-        centerName: targetName || "مرکز فعال‌شده",
-        kind: body?.kind === "کلینیک زیبایی" ? "کلینیک زیبایی" : "سالن زیبایی",
-        districtName: String(body?.districtName || "تهران"),
-        phone: String(body?.phone || SUPPORT_PHONE),
-        email: body?.email ? String(body.email).trim() : "",
-        plan,
-        amountToman: MONETIZATION_PLANS[plan].priceToman,
-        channel: body?.channel === "واتساپ" ? "واتساپ" : "بله",
-        status: "تایید شده",
-      });
-
-      return NextResponse.json({
-        ok: true,
-        activatedPlan: plan,
-        supportPhone: SUPPORT_PHONE,
-        lead: activatedLead,
-      });
-    }
-
     if (action === "register_center") {
       const plan: PlanTier =
         body?.plan === "CIP" || body?.plan === "VIP" ? body.plan : "عمومی";
       const kind: "سالن زیبایی" | "کلینیک زیبایی" =
         body?.kind === "کلینیک زیبایی" ? "کلینیک زیبایی" : "سالن زیبایی";
-      const district = Number(body?.district || 8) || 8;
+      const district = Number(body?.district || 2) || 2;
       const districtName = String(
         body?.districtName || `منطقه ${district} تهران`
       );
@@ -271,20 +302,6 @@ export async function POST(req: NextRequest) {
         ? body.services.map(String).filter(Boolean)
         : ["زیبایی و خدمات تخصصی"];
 
-      const initialPortfolio = Array.isArray(body?.portfolio)
-        ? body.portfolio
-        : body?.sampleTitle && body?.sampleImageUrl
-        ? [
-            {
-              id: `sample-${Date.now()}`,
-              title: String(body.sampleTitle).trim(),
-              category: services[0] || "نمونه کار",
-              imageUrl: String(body.sampleImageUrl).trim(),
-              note: body?.sampleNote ? String(body.sampleNote).trim() : "",
-            },
-          ]
-        : [];
-
       const center = addCenterToDb({
         name,
         kind,
@@ -296,7 +313,7 @@ export async function POST(req: NextRequest) {
         instagram: body?.instagram ? String(body.instagram).trim() : "",
         website: body?.website ? String(body.website).trim() : "",
         services,
-        portfolio: initialPortfolio,
+        portfolio: [],
         plan,
       });
 
@@ -342,7 +359,7 @@ export async function POST(req: NextRequest) {
       body?.kind === "کلینیک زیبایی" ? "کلینیک زیبایی" : "سالن زیبایی";
     const centerName = String(body?.centerName || "مرکز زیبایی").trim();
     const districtName = String(
-      body?.districtName || "منطقه ۸ (نارمک، هفت‌حوض)"
+      body?.districtName || "منطقه ۲ (سعادت‌آباد)"
     ).trim();
     const phone = String(body?.phone || SUPPORT_PHONE).trim();
     const email = String(body?.email || "").trim();

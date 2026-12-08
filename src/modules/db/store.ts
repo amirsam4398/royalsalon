@@ -1,6 +1,10 @@
 import fs from "fs";
 import path from "path";
-import { getCloudSyncConfig, pullSnapshotFromUpstash, pushSnapshotToUpstash } from "./cloud-bridge";
+import {
+  getCloudSyncConfig,
+  pullSnapshotFromUpstash,
+  pushSnapshotToUpstash,
+} from "./cloud-bridge";
 
 export type PlanTier = "عمومی" | "VIP" | "CIP";
 
@@ -15,8 +19,22 @@ export interface PortfolioSample {
 export interface PollVoteRecord {
   id: string;
   centerName: string;
-  rating: number; // 1 تا 5
+  rating: number;
   comment: string;
+  createdAt: string;
+}
+
+export interface ReservationRecord {
+  id: string;
+  centerId: string;
+  centerName: string;
+  kind: "سالن زیبایی" | "کلینیک زیبایی";
+  districtName: string;
+  customerName: string;
+  customerPhone: string;
+  service: string;
+  preferredDate: string;
+  status: "ثبت شده" | "ارجاع به مرکز" | "انجام شده";
   createdAt: string;
 }
 
@@ -55,6 +73,7 @@ export interface DatabaseState {
   centers: StoredCenterRecord[];
   leads: StoredLeadRecord[];
   polls: PollVoteRecord[];
+  reservations: ReservationRecord[];
   clicksByTarget: Record<string, number>;
   updatedAt: string;
 }
@@ -66,6 +85,7 @@ const MEMORY_FALLBACK: DatabaseState = {
   centers: [],
   leads: [],
   polls: [],
+  reservations: [],
   clicksByTarget: {},
   updatedAt: new Date().toISOString(),
 };
@@ -89,6 +109,7 @@ function ensureDbFile(): DatabaseState {
       centers: Array.isArray(parsed.centers) ? parsed.centers : [],
       leads: Array.isArray(parsed.leads) ? parsed.leads : [],
       polls: Array.isArray(parsed.polls) ? parsed.polls : [],
+      reservations: Array.isArray(parsed.reservations) ? parsed.reservations : [],
       clicksByTarget:
         parsed.clicksByTarget && typeof parsed.clicksByTarget === "object"
           ? parsed.clicksByTarget
@@ -108,6 +129,7 @@ function persistDb(state: DatabaseState): DatabaseState {
   MEMORY_FALLBACK.centers = next.centers;
   MEMORY_FALLBACK.leads = next.leads;
   MEMORY_FALLBACK.polls = next.polls;
+  MEMORY_FALLBACK.reservations = next.reservations;
   MEMORY_FALLBACK.clicksByTarget = next.clicksByTarget;
   MEMORY_FALLBACK.updatedAt = next.updatedAt;
 
@@ -117,8 +139,9 @@ function persistDb(state: DatabaseState): DatabaseState {
     }
     fs.writeFileSync(DB_FILE, JSON.stringify(next, null, 2), "utf8");
   } catch {
-    // در محیط‌های محدود به حافظه از MEMORY_FALLBACK استفاده می‌شود
+    // fallback در حافظه
   }
+
   const cfg = getCloudSyncConfig();
   if (cfg.enabled && cfg.provider === "upstash-rest") {
     void pushSnapshotToUpstash("royalsalon:state", next);
@@ -140,6 +163,37 @@ export async function syncDbWithCloud(): Promise<DatabaseState> {
   }
   await pushSnapshotToUpstash("royalsalon:state", local);
   return local;
+}
+
+export function addReservationToDb(input: {
+  centerId: string;
+  centerName: string;
+  kind: "سالن زیبایی" | "کلینیک زیبایی";
+  districtName: string;
+  customerName: string;
+  customerPhone: string;
+  service: string;
+  preferredDate: string;
+}): ReservationRecord {
+  const db = ensureDbFile();
+  const record: ReservationRecord = {
+    id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    centerId: input.centerId || "general",
+    centerName: input.centerName.trim() || "بتی سا سالن (Betisa Salon)",
+    kind: input.kind,
+    districtName: input.districtName,
+    customerName: input.customerName.trim(),
+    customerPhone: input.customerPhone.trim(),
+    service: input.service.trim() || "مشاوره و رزرو خدمات",
+    preferredDate: input.preferredDate.trim() || "نزدیک‌ترین زمان",
+    status: "ارجاع به مرکز",
+    createdAt: new Date().toISOString(),
+  };
+  db.reservations.unshift(record);
+  const targetKey = `center:${record.centerName}`;
+  db.clicksByTarget[targetKey] = (db.clicksByTarget[targetKey] || 0) + 1;
+  persistDb(db);
+  return record;
 }
 
 export function addCenterToDb(
@@ -185,7 +239,7 @@ export function addPortfolioSampleToDb(params: {
     return db.centers[targetIdx];
   }
 
-  const created = addCenterToDb({
+  return addCenterToDb({
     name: params.centerName,
     kind: "سالن زیبایی",
     district: 8,
@@ -196,7 +250,6 @@ export function addPortfolioSampleToDb(params: {
     portfolio: [newSample],
     plan: "عمومی",
   });
-  return created;
 }
 
 export function addPollVoteToDb(input: {
@@ -208,7 +261,7 @@ export function addPollVoteToDb(input: {
   const safeRating = Math.min(5, Math.max(1, Number(input.rating) || 5));
   const record: PollVoteRecord = {
     id: `poll-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    centerName: input.centerName.trim() || "مرکز زیبایی",
+    centerName: input.centerName.trim() || "بتی سا سالن",
     rating: safeRating,
     comment: input.comment.trim(),
     createdAt: new Date().toISOString(),

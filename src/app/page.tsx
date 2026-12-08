@@ -93,6 +93,17 @@ export default function HomePage() {
   const [recentPolls, setRecentPolls] = useState<Array<{ id: string; centerName: string; rating: number; comment: string; createdAt?: string }>>([]);
   const [allLeads, setAllLeads] = useState<Array<{ id: string; centerName: string; kind: "سالن زیبایی" | "کلینیک زیبایی"; districtName: string; phone: string; email?: string; plan: "عمومی" | "VIP" | "CIP"; amountToman: number; channel: "سایت" | "بله" | "واتساپ" | "تلفن"; status: "جدید" | "در حال پیگیری" | "تایید شده"; createdAt: string }>>([]);
   const [geoExtra, setGeoExtra] = useState<{ geoChecklist: string[]; sampleAiQueries: string[] } | null>(null);
+  const [rankedEco, setRankedEco] = useState<Array<{ id: string; name: string; kind: string; districtName: string; tier: "CIP" | "VIP" | "عمومی"; stars: number; googleTrendScore: number; googleSearchScore: number; pollScore: number; seoGeo247Active: boolean; isFlagshipCip?: boolean }>>([]);
+  const [tierStats, setTierStats] = useState<{ CIP: number; VIP: number; عمومی: number; clinicsCount: number; salonsCount: number }>({ CIP: 0, VIP: 0, عمومی: 0, clinicsCount: 0, salonsCount: 0 });
+  const [resCenterName, setResCenterName] = useState<string>("بتی سا سالن (Betisa Salon) - VIP/CIP سعادت‌آباد");
+  const [resCustomerName, setResCustomerName] = useState<string>("");
+  const [resCustomerPhone, setResCustomerPhone] = useState<string>("");
+  const [resService, setResService] = useState<string>("رنگ و بالیاژ / خدمات تخصصی");
+  const [resDate, setResDate] = useState<string>("");
+  const [resMsg, setResMsg] = useState<string>("");
+  const [adminPasscode, setAdminPasscode] = useState<string>("");
+  const [adminUnlockedData, setAdminUnlockedData] = useState<{ securityLayer: string; adminStats: { totalReferredCustomers: number; totalLeads: number; totalCenters: number; referralsByCenter: Record<string, number>; recentReservations: Array<{ id: string; centerName: string; customerName: string; customerPhone: string; service: string }> }; encryptedVault: { cipherSuite: string; integrityHash: string } } | null>(null);
+  const [adminErr, setAdminErr] = useState<string>("");
   const [monetizationData, setMonetizationData] = useState<{
     summary: {
       totalLeads: number;

@@ -23,6 +23,8 @@ export interface DirectoryCenter {
   lng?: number;
   website?: string;
   verified?: boolean;
+  seoGeo247?: boolean;
+  tier?: string;
   isBetisaFlagship?: boolean;
 }
 

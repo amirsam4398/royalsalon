@@ -43,7 +43,7 @@ export default function RoyalEcosystemPanel() {
     const q = searchQuery.trim().toLowerCase();
     const list = entries.filter((item) => {
       const okKind = kindFilter === "همه" || item.kind === kindFilter;
-      const okTier = tierFilter === "همه" || item.tier === tierFilter;
+      const okTier = tierFilter === "همه" || item?.tier === tierFilter;
       const okSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
@@ -54,10 +54,10 @@ export default function RoyalEcosystemPanel() {
 
     // بتی سا CIP پنج ستاره همیشه در جایگاه اول
     return list.sort((a, b) => {
-      if (a.seoGeo247) return -1;
-      if (b.seoGeo247) return 1;
+      if (a?.seoGeo247) return -1;
+      if (b?.seoGeo247) return 1;
       const rank = { CIP: 3, VIP: 2, عمومی: 1 };
-      return rank[b.tier] - rank[a.tier] || b.seoScore - a.seoScore;
+      return rank[b?.tier] - rank[a?.tier] || b.seoScore - a.seoScore;
     });
   }, [entries, kindFilter, tierFilter, searchQuery]);
 
@@ -344,10 +344,10 @@ export default function RoyalEcosystemPanel() {
             <div
               key={item.id}
               style={{
-                border: item.seoGeo247 ? "2px solid #db2777" : "1px solid #e2e8f0",
+                border: item?.seoGeo247 ? "2px solid #db2777" : "1px solid #e2e8f0",
                 borderRadius: "16px",
                 padding: "12px",
-                background: item.seoGeo247 ? "#fff1f2" : "#ffffff",
+                background: item?.seoGeo247 ? "#fff1f2" : "#ffffff",
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "space-between",
@@ -357,7 +357,7 @@ export default function RoyalEcosystemPanel() {
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px", marginBottom: "6px" }}>
                   <span style={{ fontSize: "10.5px", fontWeight: "bold", color: "#be185d" }}>
-                    {item.kind} • {item.tier} • {"★".repeat(item.stars)}
+                    {item.kind} • {item?.tier} • {"★".repeat((item.stars ?? 4))}
                   </span>
                   <span style={{ fontSize: "10px", background: "#f1f5f9", color: "#0f172a", padding: "2px 8px", borderRadius: "999px" }}>
                     SEO {item.seoScore} | GEO {item.geoScore}

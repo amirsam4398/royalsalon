@@ -1,4 +1,5 @@
 "use client";
+import RoyalEcosystemPanel from "@/components/RoyalEcosystemPanel";
 
 import { useState } from "react";
 import RoyalCrownScene from "@/components/three/RoyalCrownScene";

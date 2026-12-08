@@ -3,6 +3,22 @@ import path from "path";
 
 export type PlanTier = "عمومی" | "VIP" | "CIP";
 
+export interface PortfolioSample {
+  id: string;
+  title: string;
+  category: string;
+  imageUrl: string;
+  note?: string;
+}
+
+export interface PollVoteRecord {
+  id: string;
+  centerName: string;
+  rating: number; // 1 تا 5
+  comment: string;
+  createdAt: string;
+}
+
 export interface StoredCenterRecord {
   id: string;
   name: string;
@@ -11,9 +27,11 @@ export interface StoredCenterRecord {
   districtName: string;
   address: string;
   phone: string;
+  email?: string;
   instagram?: string;
   website?: string;
   services: string[];
+  portfolio: PortfolioSample[];
   plan: PlanTier;
   createdAt: string;
 }
@@ -24,6 +42,7 @@ export interface StoredLeadRecord {
   kind: "سالن زیبایی" | "کلینیک زیبایی";
   districtName: string;
   phone: string;
+  email?: string;
   plan: PlanTier;
   amountToman: number;
   channel: "سایت" | "بله" | "واتساپ" | "تلفن";
@@ -34,6 +53,7 @@ export interface StoredLeadRecord {
 export interface DatabaseState {
   centers: StoredCenterRecord[];
   leads: StoredLeadRecord[];
+  polls: PollVoteRecord[];
   clicksByTarget: Record<string, number>;
   updatedAt: string;
 }
@@ -44,6 +64,7 @@ const DB_FILE = path.join(DATA_DIR, "royalsalon-db.json");
 const MEMORY_FALLBACK: DatabaseState = {
   centers: [],
   leads: [],
+  polls: [],
   clicksByTarget: {},
   updatedAt: new Date().toISOString(),
 };
@@ -62,10 +83,11 @@ function ensureDbFile(): DatabaseState {
       return initial;
     }
     const raw = fs.readFileSync(DB_FILE, "utf8");
-    const parsed = JSON.parse(raw) as DatabaseState;
+    const parsed = JSON.parse(raw) as Partial<DatabaseState>;
     return {
       centers: Array.isArray(parsed.centers) ? parsed.centers : [],
       leads: Array.isArray(parsed.leads) ? parsed.leads : [],
+      polls: Array.isArray(parsed.polls) ? parsed.polls : [],
       clicksByTarget:
         parsed.clicksByTarget && typeof parsed.clicksByTarget === "object"
           ? parsed.clicksByTarget
@@ -84,6 +106,7 @@ function persistDb(state: DatabaseState): DatabaseState {
   };
   MEMORY_FALLBACK.centers = next.centers;
   MEMORY_FALLBACK.leads = next.leads;
+  MEMORY_FALLBACK.polls = next.polls;
   MEMORY_FALLBACK.clicksByTarget = next.clicksByTarget;
   MEMORY_FALLBACK.updatedAt = next.updatedAt;
 
@@ -108,10 +131,72 @@ export function addCenterToDb(
   const db = ensureDbFile();
   const record: StoredCenterRecord = {
     ...input,
+    portfolio: Array.isArray(input.portfolio) ? input.portfolio : [],
     id: `db-center-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: new Date().toISOString(),
   };
   db.centers.unshift(record);
+  persistDb(db);
+  return record;
+}
+
+export function addPortfolioSampleToDb(params: {
+  centerName: string;
+  title: string;
+  category: string;
+  imageUrl: string;
+  note?: string;
+}): StoredCenterRecord | null {
+  const db = ensureDbFile();
+  const targetIdx = db.centers.findIndex(
+    (c) => c.name.trim() === params.centerName.trim()
+  );
+  const newSample: PortfolioSample = {
+    id: `sample-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    title: params.title,
+    category: params.category,
+    imageUrl: params.imageUrl,
+    note: params.note || "",
+  };
+
+  if (targetIdx >= 0) {
+    db.centers[targetIdx] = {
+      ...db.centers[targetIdx],
+      portfolio: [newSample, ...(db.centers[targetIdx].portfolio || [])],
+    };
+    persistDb(db);
+    return db.centers[targetIdx];
+  }
+
+  const created = addCenterToDb({
+    name: params.centerName,
+    kind: "سالن زیبایی",
+    district: 8,
+    districtName: "منطقه ۸ تهران",
+    address: "تهران",
+    phone: "09366681963",
+    services: [params.category],
+    portfolio: [newSample],
+    plan: "عمومی",
+  });
+  return created;
+}
+
+export function addPollVoteToDb(input: {
+  centerName: string;
+  rating: number;
+  comment: string;
+}): PollVoteRecord {
+  const db = ensureDbFile();
+  const safeRating = Math.min(5, Math.max(1, Number(input.rating) || 5));
+  const record: PollVoteRecord = {
+    id: `poll-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    centerName: input.centerName.trim() || "مرکز زیبایی",
+    rating: safeRating,
+    comment: input.comment.trim(),
+    createdAt: new Date().toISOString(),
+  };
+  db.polls.unshift(record);
   persistDb(db);
   return record;
 }

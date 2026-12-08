@@ -66,6 +66,30 @@ export default function HomePage() {
   const [leadPhone, setLeadPhone] = useState<string>("");
   const [leadCenterName, setLeadCenterName] = useState<string>("");
   const [outreachText, setOutreachText] = useState<string>("");
+  const [regName, setRegName] = useState<string>("");
+  const [regContact, setRegContact] = useState<string>("");
+  const [regSampleTitle, setRegSampleTitle] = useState<string>("");
+  const [regSampleUrl, setRegSampleUrl] = useState<string>("");
+  const [regStatusMsg, setRegStatusMsg] = useState<string>("");
+  const [pageInput, setPageInput] = useState<string>("");
+  const [competitorScope, setCompetitorScope] = useState<"محلی" | "استانی" | "کشوری">("محلی");
+  const [auditReport, setAuditReport] = useState<{
+    cleanHandle: string;
+    plan: string;
+    isPaidPlan: boolean;
+    seo: { score: number; headline: string; actionItems: string[] };
+    geo: { score: number; aiVisibilityStatus: string; actionItems: string[] };
+    competitors: {
+      local5: Array<{ rank: number; pageHandle: string; title: string; seoScore: number; geoScore: number; gapNote: string }>;
+      provincial5: Array<{ rank: number; pageHandle: string; title: string; seoScore: number; geoScore: number; gapNote: string }>;
+      national5: Array<{ rank: number; pageHandle: string; title: string; seoScore: number; geoScore: number; gapNote: string }>;
+    };
+  } | null>(null);
+  const [pollCenter, setPollCenter] = useState<string>("");
+  const [pollRating, setPollRating] = useState<number>(5);
+  const [pollComment, setPollComment] = useState<string>("");
+  const [pollSummary, setPollSummary] = useState<{ totalVotes: number; averageRating: number }>({ totalVotes: 0, averageRating: 0 });
+  const [recentPolls, setRecentPolls] = useState<Array<{ id: string; centerName: string; rating: number; comment: string }>>([]);
   const [monetizationData, setMonetizationData] = useState<{
     summary: {
       totalLeads: number;

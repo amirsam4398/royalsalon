@@ -1,4 +1,5 @@
 "use client";
+export const dynamic = "force-dynamic";
 import RoyalEcosystemPanel from "@/components/RoyalEcosystemPanel";
 
 import { useState } from "react";

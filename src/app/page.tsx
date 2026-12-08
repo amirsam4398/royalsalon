@@ -556,6 +556,7 @@ export default function HomePage() {
   }
 
   return (
+    <div id="royal-ecosystem-section"><RoyalEcosystemPanel /></div>
     <div className="app-shell">
       <script
         type="application/ld+json"
@@ -1107,7 +1108,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-
-
-<RoyalEcosystemPanel />

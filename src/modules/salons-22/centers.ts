@@ -23,6 +23,7 @@ export interface DirectoryCenter {
   lat?: number;
   lng?: number;
   website?: string;
+  verified?: boolean;
   isBetisaFlagship?: boolean;
 }
 

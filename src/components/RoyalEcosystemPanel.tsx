@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { RICH_DIRECTORY_ENTRIES, RichDirectoryEntry } from "@/modules/salons-22/centers";
+import { RICH_DIRECTORY_ENTRIES, DirectoryCenter } from "@/modules/salons-22/centers";
 
 export default function RoyalEcosystemPanel() {
-  const [entries, setEntries] = useState<RichDirectoryEntry[]>(RICH_DIRECTORY_ENTRIES);
+  const [entries, setEntries] = useState<DirectoryCenter[]>(RICH_DIRECTORY_ENTRIES);
   const [kindFilter, setKindFilter] = useState<"همه" | "سالن زیبایی" | "کلینیک زیبایی">("همه");
   const [tierFilter, setTierFilter] = useState<"همه" | "CIP" | "VIP" | "عمومی">("همه");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -223,7 +223,7 @@ export default function RoyalEcosystemPanel() {
                 ? "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=700&q=80"
                 : "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=700&q=80");
 
-            const newItem: RichDirectoryEntry = {
+            const newItem: DirectoryCenter = {
               id: `custom-${Date.now()}`,
               name: cleanName,
               kind: adKind,

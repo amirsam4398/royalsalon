@@ -25,6 +25,7 @@ const EXTRA_AESTHETIC_CLINICS: DirectoryCenter[] = [
     services: ["لیزر موهای زائد", "تزریق ژل و بوتاکس", "فیشال و پاکسازی تخصصی", "مزوتراپی"],
     lat: 35.8045,
     lng: 51.4172,
+    verified: true,
   },
   {
     id: "clinic-eco-2",
@@ -39,6 +40,7 @@ const EXTRA_AESTHETIC_CLINICS: DirectoryCenter[] = [
     services: ["هایفوتراپی", "تزریق فیلر", "لیزر الکساندرایت", "کاشت ابرو"],
     lat: 35.7768,
     lng: 51.3745,
+    verified: true,
   },
   {
     id: "clinic-eco-3",
@@ -53,6 +55,7 @@ const EXTRA_AESTHETIC_CLINICS: DirectoryCenter[] = [
     services: ["لیزر تخصصی", "مزونیدلینگ", "بوتاکس", "پاکسازی پوست"],
     lat: 35.7641,
     lng: 51.4128,
+    verified: true,
   },
   {
     id: "clinic-eco-4",
@@ -67,6 +70,7 @@ const EXTRA_AESTHETIC_CLINICS: DirectoryCenter[] = [
     services: ["لیزر موهای زائد", "فیشال کلینیکال", "تزریق ژل", "جوانسازی"],
     lat: 35.7364,
     lng: 51.5312,
+    verified: true,
   },
   {
     id: "clinic-eco-5",
@@ -81,6 +85,7 @@ const EXTRA_AESTHETIC_CLINICS: DirectoryCenter[] = [
     services: ["لیزر مو", "بوتاکس و فیلر", "آراف فرکشنال", "پاکسازی"],
     lat: 35.7615,
     lng: 51.3319,
+    verified: true,
   },
   {
     id: "clinic-eco-6",
@@ -95,6 +100,7 @@ const EXTRA_AESTHETIC_CLINICS: DirectoryCenter[] = [
     services: ["لیزر موهای زائد", "تزریق ژل و بوتاکس", "مزوتراپی مو", "فیشال"],
     lat: 35.7339,
     lng: 51.4911,
+    verified: true,
   },
 ];
 
@@ -117,6 +123,7 @@ const BETISA_FLAGSHIP_SALON: DirectoryCenter = {
   ],
   lat: 35.7812,
   lng: 51.3758,
+    verified: true,
 };
 
 function computeSeed(text: string): number {

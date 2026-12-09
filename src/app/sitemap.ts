@@ -1,27 +1,24 @@
 import type { MetadataRoute } from "next";
-import { TEHRAN_DISTRICTS } from "@/modules/salons-22/data";
+import { AUTO_TREND_SEED_PAGES } from "@/modules/seo-engine/auto-content-generator";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://royalsalon.vercel.app";
+  const baseUrl = "https://royalsalon-gray.vercel.app";
 
-  const now = new Date();
-
-  const districtEntries: MetadataRoute.Sitemap = TEHRAN_DISTRICTS.map((d) => ({
-    url: `${baseUrl}/?district=${d.id}`,
-    lastModified: now,
-    changeFrequency: "daily",
-    priority: 0.9,
-  }));
-
-  return [
+  const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: now,
+      lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1,
     },
-    ...districtEntries,
-    ...AUTO_TREND_SEED_PAGES.map((t) => ({ url: `https://royalsalon-gray.vercel.app/trends/${encodeURIComponent(t.slug)}`, lastModified: new Date() })),
   ];
+
+  const trendRoutes: MetadataRoute.Sitemap = AUTO_TREND_SEED_PAGES.map((t) => ({
+    url: `${baseUrl}/trends/${encodeURIComponent(t.slug)}`,
+    lastModified: new Date(),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...trendRoutes];
 }

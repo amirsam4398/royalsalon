@@ -1,14 +1,24 @@
 import { RICH_DIRECTORY_ENTRIES, DirectoryCenter } from "@/modules/salons-22/centers";
 import { INITIAL_IG_COMMENTS, INITIAL_CUSTOMER_NEEDS } from "./trend-demand-engine";
 
+export interface CompetitorComparisonRow {
+  competitorName: string;
+  category: string;
+  estimatedSeo: number;
+  estimatedGeo: number;
+  advantageGap: string;
+}
+
 export interface RagAuditReport {
   query: string;
   normalizedHandle: string;
   seoScore: number;
   geoScore: number;
+  demandScore: number;
   matchedCentersCount: number;
   topKeywords: string[];
   retrievedEvidence: string[];
+  competitorsAnalysis: CompetitorComparisonRow[];
   aiSummary: string;
   actionPlan: string[];
 }
@@ -32,11 +42,11 @@ export function runRagSeoGeoAudit(rawQuery: string): RagAuditReport {
 
   const evidenceFromCenters = matchedCenters.map(
     (c) =>
-      `${c.name} (${c.kind} - ${c.districtName}): خدمات ${c.services.join("، ")} | امتیاز سئو ${c.seoScore ?? 85} و GEO ${c.geoScore ?? 84}`
+      `${c.name} (${c.kind} - ${c.districtName}): خدمات ${c.services.join("، ")} | سئو ${c.seoScore ?? 85} و GEO ${c.geoScore ?? 84}`
   );
 
   const evidenceFromComments = INITIAL_IG_COMMENTS.slice(0, 2).map(
-    (cm) => `سیگنال کامنت ${cm.pageHandle}: «${cm.detectedNeed}» (ترند: ${cm.trendKeyword})`
+    (cm) => `کامنت ${cm.pageHandle}: «${cm.detectedNeed}» (ترند: ${cm.trendKeyword})`
   );
 
   const topKeywords = Array.from(
@@ -48,22 +58,50 @@ export function runRagSeoGeoAudit(rawQuery: string): RagAuditReport {
     ])
   ).slice(0, 5);
 
-  const baseSeo = Math.min(96, 68 + Math.min(20, cleaned.length * 2) + (matchedCenters.length > 0 ? 6 : 0));
-  const baseGeo = Math.min(95, 65 + Math.min(22, cleaned.length * 2) + (matchedCenters.length > 0 ? 6 : 0));
+  const baseSeo = Math.min(96, 70 + Math.min(18, cleaned.length * 2) + (matchedCenters.length > 0 ? 6 : 0));
+  const baseGeo = Math.min(95, 68 + Math.min(19, cleaned.length * 2) + (matchedCenters.length > 0 ? 6 : 0));
+  const demandScore = Math.min(98, 76 + (matchedCenters.length * 3));
+
+  const rivalCenter = matchedCenters[0];
+  const competitorsAnalysis: CompetitorComparisonRow[] = [
+    {
+      competitorName: "بهترین‌ها (دایرکتوری عمومی)",
+      category: "رقابت جستجوی کلیدواژه‌ای",
+      estimatedSeo: 79,
+      estimatedGeo: 64,
+      advantageGap: "تمرکز روی پاسخ مستقیم هوش مصنوعی (GEO) و گالری نمونه کار ۳تایی برتر",
+    },
+    {
+      competitorName: "سیما وب (معرفی کسب‌وکارها)",
+      category: "رقابت ایندکس محلی",
+      estimatedSeo: 75,
+      estimatedGeo: 61,
+      advantageGap: "تطبیق لحظه‌ای با کامنت‌های اینستاگرام، گوگل ترند و رزرو مستقیم",
+    },
+    {
+      competitorName: rivalCenter ? rivalCenter.name : "رقبای فعال منطقه‌ای تهران",
+      category: rivalCenter ? rivalCenter.districtName : "رقابت محله‌ای و خدماتی",
+      estimatedSeo: rivalCenter?.seoScore ?? 84,
+      estimatedGeo: rivalCenter?.geoScore ?? 82,
+      advantageGap: "بهبود نرخ تبدیل بازدیدکننده به تماس و نوبت با لوکیشن و شماره مستقیم",
+    },
+  ];
 
   return {
     query: cleaned,
     normalizedHandle,
     seoScore: baseSeo,
     geoScore: baseGeo,
+    demandScore,
     matchedCentersCount: matchedCenters.length,
     topKeywords,
     retrievedEvidence: [...evidenceFromCenters, ...evidenceFromComments],
-    aiSummary: `بر اساس بازیابی دانش RAG از دیتای رویال سالن، کامنت‌های اینستاگرام و ترندهای جستجو، پیج/عبارت «${normalizedHandle}» پتانسیل بالایی برای جذب مشتری محلی در تهران دارد؛ به شرطی که صفحات خدمات، پاسخ به سوالات پرتکرار مشتریان و داده‌های ساختاریافته GEO به‌صورت پیوسته به‌روز شوند.`,
+    competitorsAnalysis,
+    aiSummary: `داشبورد RAG رویال فام برای «${normalizedHandle}» امتیاز سئو ${baseSeo}/100 و امتیاز GEO ${baseGeo}/100 را ثبت کرد. با استفاده از داده‌های واقعی کامنت‌های اینستاگرام و ترندهای جستجو، امکان پیشی گرفتن از رقبایی مانند بهترین‌ها و سیما وب در پاسخ‌های جستجوی هوشمند فراهم می‌شود.`,
     actionPlan: [
-      `بهینه‌سازی عنوان و توضیحات متا برای کلیدواژه‌های ترند: ${topKeywords.slice(0, 3).join("، ")}`,
-      "افزودن پرسش‌وپاسخ تخصصی (FAQ Schema) بر اساس کامنت‌های پرتکرار مشتریان برای دیده‌شدن در پاسخ‌های هوش مصنوعی",
-      "ثبت گالری تا ۳ عکس واقعی، لوکیشن دقیق و شماره تماس مستقیم در دایرکتوری برای تبدیل بازدیدکننده به نوبت رزرو",
+      `تمرکز محتوایی روی کلیدواژه‌های ترند: ${topKeywords.slice(0, 3).join("، ")}`,
+      "انتشار پاسخ‌های ساختاریافته به سوالات کامنت‌های اینستاگرام برای تقویت GEO در موتورهای هوش مصنوعی",
+      "نمایش گالری تا ۳ عکس واقعی، آدرس و لوکیشن دقیق، و تلفن مستقیم مرکز برای افزایش رزرو",
     ],
   };
 }

@@ -21,7 +21,7 @@ export interface DirectoryCenter {
   services: string[];
   sampleTitle?: string;
   sampleImage?: string;
-  galleryImages: string[];
+  galleryImages?: string[];
   verified?: boolean;
   seoGeo247?: boolean;
   tier?: string;

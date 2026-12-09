@@ -146,7 +146,7 @@ export function runThousandKeywordSeoGeoAudit(rawQuery: string): ThousandKeyword
   );
 
   const relatedCenters = RICH_DIRECTORY_ENTRIES.filter((c) =>
-    qLower ? c.districtName.toLowerCase().includes(qLower) || c.name.toLowerCase().includes(qLower) : true
+    qLower ? (c.districtName ?? "").toLowerCase().includes(qLower) || (c.name ?? "").toLowerCase().includes(qLower) : true
   );
 
   const demandIndex = Math.min(99, 75 + Math.min(20, relatedCenters.length * 2));

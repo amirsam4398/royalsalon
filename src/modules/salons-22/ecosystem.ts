@@ -146,7 +146,7 @@ export function getRankedEcosystemCenters(params?: {
     BETISA_FLAGSHIP_SALON,
     ...EXTRA_AESTHETIC_CLINICS,
     ...ALL_DIRECTORY_CENTERS.filter(
-      (c) => !c.name.includes("بتی سا") && c.id !== BETISA_FLAGSHIP_SALON.id
+      (c: any) => !c.name.includes("بتی سا") && c.id !== BETISA_FLAGSHIP_SALON.id
     ),
   ];
 

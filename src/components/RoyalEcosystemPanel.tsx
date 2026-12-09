@@ -60,11 +60,11 @@ export default function RoyalEcosystemPanel() {
   const [bookingMsg, setBookingMsg] = useState("");
 
   const salonTotal = useMemo(
-    () => centers.filter((c) => c.kind === "سالن زیبایی").length,
+    () => centers.filter((c) => (c.kind ?? c.category ?? "سالن زیبایی") === "سالن زیبایی").length,
     [centers]
   );
   const clinicTotal = useMemo(
-    () => centers.filter((c) => c.kind === "کلینیک زیبایی").length,
+    () => centers.filter((c) => (c.kind ?? c.category ?? "سالن زیبایی") === "کلینیک زیبایی").length,
     [centers]
   );
 
@@ -80,7 +80,7 @@ export default function RoyalEcosystemPanel() {
 
   const districtOptions = useMemo(() => {
     const set = new Set<string>();
-    centers.forEach((c) => set.add(c.districtName));
+    centers.forEach((c) => set.add((c.districtName ?? "تهران")));
     return ["همه", ...Array.from(set)];
   }, [centers]);
 
@@ -88,15 +88,15 @@ export default function RoyalEcosystemPanel() {
     const q = searchQuery.trim().toLowerCase();
     return centers
       .filter((c) => {
-        const okKind = kindFilter === "همه" || c.kind === kindFilter;
-        const okDist = districtFilter === "همه" || c.districtName === districtFilter;
+        const okKind = kindFilter === "همه" || (c.kind ?? c.category ?? "سالن زیبایی") === kindFilter;
+        const okDist = districtFilter === "همه" || (c.districtName ?? "تهران") === districtFilter;
         const okQ =
           !q ||
           c.name.toLowerCase().includes(q) ||
-          c.address.toLowerCase().includes(q) ||
-          c.instagram.toLowerCase().includes(q) ||
-          c.phone.toLowerCase().includes(q) ||
-          c.services.some((s: string) => s.toLowerCase().includes(q));
+          (c.address ?? "تهران").toLowerCase().includes(q) ||
+          (c.instagram ?? "@royalsalon_page").toLowerCase().includes(q) ||
+          (c.phone ?? "02100000000").toLowerCase().includes(q) ||
+          (c.services ?? []).some((s: string) => s.toLowerCase().includes(q));
         return okKind && okDist && okQ;
       })
       .sort((a, b) => {
@@ -130,17 +130,17 @@ export default function RoyalEcosystemPanel() {
         "@type": "ListItem",
         position: idx + 1,
         item: {
-          "@type": c.kind === "کلینیک زیبایی" ? "MedicalClinic" : "BeautySalon",
+          "@type": (c.kind ?? c.category ?? "سالن زیبایی") === "کلینیک زیبایی" ? "MedicalClinic" : "BeautySalon",
           name: c.name,
-          telephone: c.phone,
+          telephone: (c.phone ?? "02100000000"),
           address: {
             "@type": "PostalAddress",
-            streetAddress: c.address,
-            addressLocality: c.districtName,
+            streetAddress: (c.address ?? "تهران"),
+            addressLocality: (c.districtName ?? "تهران"),
             addressRegion: "تهران",
             addressCountry: "IR",
           },
-          sameAs: `https://instagram.com/${c.instagram.replace(/^@/, "")}`,
+          sameAs: `https://instagram.com/${((c.instagram ?? "@royalsalon_page") ?? "@royalsalon_page").replace(/^@/, "")}`,
         },
       })),
     };
@@ -200,7 +200,7 @@ export default function RoyalEcosystemPanel() {
 
     setLastSubmittedInfo({
       name: created.name,
-      phone: created.phone,
+      phone: created.phone ?? "02100000000",
       whatsappUrl: `https://wa.me/${ADMIN_NOTIFY_PHONE}?text=${notifyText}`,
       baleUrl: `https://ble.ir/09366681963?text=${notifyText}`,
     });
@@ -224,7 +224,7 @@ export default function RoyalEcosystemPanel() {
     const newBooking: BookingItem = {
       id: `bk-${Date.now()}`,
       centerName: target.name,
-      centerPhone: target.phone,
+      centerPhone: target.phone ?? "02100000000",
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       serviceName: serviceChoice,
@@ -470,7 +470,7 @@ export default function RoyalEcosystemPanel() {
           >
             {centers.slice(0, 80).map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name} — تلفن: {c.phone}
+                {c.name} — تلفن: {(c.phone ?? "02100000000")}
               </option>
             ))}
           </select>
@@ -605,7 +605,7 @@ export default function RoyalEcosystemPanel() {
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(275px, 1fr))", gap: "12px" }}>
           {pagedCenters.map((c) => {
-            const cleanHandle = c.instagram.replace(/^@/, "");
+            const cleanHandle = ((c.instagram ?? "@royalsalon_page") ?? "@royalsalon_page").replace(/^@/, "");
             const mapLink = `https://maps.google.com/?q=${c.lat},${c.lng}`;
             const gallery = (c.galleryImages && c.galleryImages.length > 0
               ? c.galleryImages
@@ -626,14 +626,14 @@ export default function RoyalEcosystemPanel() {
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10.5px", fontWeight: "bold", color: "#be185d" }}>
-                  <span>{c.kind} • {c.plan || "VIP"}</span>
+                  <span>{(c.kind ?? c.category ?? "سالن زیبایی")} • {c.plan || "VIP"}</span>
                   <span>{"★".repeat(c.stars ?? 4)} ({c.votes ?? 50})</span>
                 </div>
 
                 <div style={{ fontWeight: 800, fontSize: "13.5px", color: "#0f172a" }}>{c.name}</div>
-                <div style={{ fontSize: "11px", color: "#334155" }}>آدرس: {c.address}</div>
+                <div style={{ fontSize: "11px", color: "#334155" }}>آدرس: {(c.address ?? "تهران")}</div>
                 <div style={{ fontSize: "11px", color: "#0f766e", fontWeight: "bold" }}>
-                  تلفن مرکز: <a href={`tel:${c.phone}`} style={{ color: "inherit" }}>{c.phone}</a>
+                  تلفن مرکز: <a href={`tel:${(c.phone ?? "02100000000")}`} style={{ color: "inherit" }}>{(c.phone ?? "02100000000")}</a>
                 </div>
 
                 <div style={{ display: "flex", gap: "10px", fontSize: "11px" }}>

@@ -33,16 +33,16 @@ export function runRagSeoGeoAudit(rawQuery: string): RagAuditReport {
   const matchedCenters: DirectoryCenter[] = RICH_DIRECTORY_ENTRIES.filter((c) => {
     if (!qLower) return true;
     return (
-      c.name.toLowerCase().includes(qLower) ||
-      c.districtName.toLowerCase().includes(qLower) ||
-      c.instagram.toLowerCase().includes(qLower) ||
-      c.services.some((s: string) => s.toLowerCase().includes(qLower))
+      (c.name ?? "مرکز زیبایی").toLowerCase().includes(qLower) ||
+      (c.districtName ?? "تهران").toLowerCase().includes(qLower) ||
+      (c.instagram ?? "").toLowerCase().includes(qLower) ||
+      (c.services ?? []).some((s: string) => s.toLowerCase().includes(qLower))
     );
   }).slice(0, 5);
 
   const evidenceFromCenters = matchedCenters.map(
     (c) =>
-      `${c.name} (${c.kind} - ${c.districtName}): خدمات ${c.services.join("، ")} | سئو ${c.seoScore ?? 85} و GEO ${c.geoScore ?? 84}`
+      `${(c.name ?? "مرکز زیبایی")} (${(c.kind ?? c.category ?? "سالن زیبایی")} - ${(c.districtName ?? "تهران")}): خدمات ${(c.services ?? []).join("، ")} | سئو ${c.seoScore ?? 85} و GEO ${c.geoScore ?? 84}`
   );
 
   const evidenceFromComments = INITIAL_IG_COMMENTS.slice(0, 2).map(
@@ -80,7 +80,7 @@ export function runRagSeoGeoAudit(rawQuery: string): RagAuditReport {
     },
     {
       competitorName: rivalCenter ? rivalCenter.name : "رقبای فعال منطقه‌ای تهران",
-      category: rivalCenter ? rivalCenter.districtName : "رقابت محله‌ای و خدماتی",
+      category: rivalCenter ? (rivalCenter.districtName ?? "رقابت محله‌ای") : "رقابت محله‌ای و خدماتی",
       estimatedSeo: rivalCenter?.seoScore ?? 84,
       estimatedGeo: rivalCenter?.geoScore ?? 82,
       advantageGap: "بهبود نرخ تبدیل بازدیدکننده به تماس و نوبت با لوکیشن و شماره مستقیم",

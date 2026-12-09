@@ -1,52 +1,23 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
 import {
-  runThousandKeywordSeoGeoAudit,
-  type ThousandKeywordAuditResult,
-} from "@/modules/seo-engine/keywords-1000";
-import { generateAutoTrendPage } from "@/modules/seo-engine/auto-content-generator";
-import {
-  analyzePageLikeGoogle,
-  type AuditPlanTier,
-  type GooglePageAnalysisReport,
-} from "@/modules/seo-engine/google-page-analyzer";
+  runRoyalMotorsInstagramAudit,
+  type RoyalMotorsPageReport,
+  type RoyalMotorsPlan,
+} from "@/modules/seo-engine/royal-motors-page-engine";
 
 const FREE_LIMIT = 3;
 const ADMIN_PHONE = "989366681963";
 
-interface GeneratedSiteContentItem {
-  id: string;
-  keyword: string;
-  seoTitle: string;
-  geoParagraph: string;
-  hashtags: string[];
-  slug: string;
-}
-
 export default function TopRagSearchBar() {
-  const [inputVal, setInputVal] = useState("");
-  const [selectedPlan, setSelectedPlan] = useState<AuditPlanTier>("FREE");
+  const [pageInput, setPageInput] = useState("");
+  const [plan, setPlan] = useState<RoyalMotorsPlan>("FREE");
   const [usedFreeCount, setUsedFreeCount] = useState<number>(0);
   const [loading, setLoading] = useState(false);
-  const [auditResult, setAuditResult] = useState<ThousandKeywordAuditResult | null>(null);
-  const [googleReport, setGoogleReport] = useState<GooglePageAnalysisReport | null>(null);
   const [limitReached, setLimitReached] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [siteGeneratedItems, setSiteGeneratedItems] = useState<GeneratedSiteContentItem[]>(() => {
-    const seed = generateAutoTrendPage("کراتین و احیای موهای آسیب‌دیده تهران");
-    return [
-      {
-        id: "seed-1",
-        keyword: seed.keyword,
-        seoTitle: seed.seoTitle,
-        geoParagraph: seed.geoDirectAnswer,
-        hashtags: seed.hashtags,
-        slug: seed.slug,
-      },
-    ];
-  });
+  const [report, setReport] = useState<RoyalMotorsPageReport | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -56,60 +27,41 @@ export default function TopRagSearchBar() {
         if (!mounted) return;
         if (typeof data?.used === "number") {
           setUsedFreeCount(data.used);
-          if (data.quotaExceeded && selectedPlan === "FREE") {
+          if (data.quotaExceeded && plan === "FREE") {
             setLimitReached(true);
           }
         }
       })
       .catch(() => {});
-
     return () => {
       mounted = false;
     };
-  }, [selectedPlan]);
+  }, [plan]);
 
   const remainingFree = Math.max(0, FREE_LIMIT - usedFreeCount);
 
-  const appendAutoContentToSite = (queryText: string) => {
-    const trendPage = generateAutoTrendPage(queryText);
-    setSiteGeneratedItems((prev) => {
-      if (prev.some((x) => x.slug === trendPage.slug)) return prev;
-      return [
-        {
-          id: `${Date.now()}-${trendPage.slug}`,
-          keyword: trendPage.keyword,
-          seoTitle: trendPage.seoTitle,
-          geoParagraph: trendPage.geoDirectAnswer,
-          hashtags: trendPage.hashtags,
-          slug: trendPage.slug,
-        },
-        ...prev.slice(0, 5),
-      ];
-    });
-  };
-
-  const handleRunAudit = async (e: React.FormEvent) => {
+  const handleAnalyzePage = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
 
-    const cleanQuery = inputVal.trim();
-    if (!cleanQuery) {
-      setErrorMsg("آدرس پیج، @آیدی یا عبارت/کلیدواژه را وارد کنید تا تحلیل واقعی ساخته شود.");
+    const cleanTarget = pageInput.trim();
+    if (!cleanTarget) {
+      setErrorMsg("آیدی یا لینک پیج اینستاگرام را وارد کنید (مثال: @betisaaa_salon).");
       return;
     }
 
-    if (selectedPlan === "FREE" && (limitReached || usedFreeCount >= FREE_LIMIT)) {
+    if (plan === "FREE" && (limitReached || usedFreeCount >= FREE_LIMIT)) {
       setLimitReached(true);
       return;
     }
 
     setLoading(true);
     try {
-      if (selectedPlan === "FREE") {
+      if (plan === "FREE") {
         const res = await fetch("/api/rag-audit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: cleanQuery }),
+          body: JSON.stringify({ query: cleanTarget }),
         });
         const data = await res.json();
 
@@ -128,12 +80,8 @@ export default function TopRagSearchBar() {
         }
       }
 
-      const calculated = runThousandKeywordSeoGeoAudit(cleanQuery);
-      const serpReport = analyzePageLikeGoogle(cleanQuery, selectedPlan);
-
-      setAuditResult(calculated);
-      setGoogleReport(serpReport);
-      appendAutoContentToSite(cleanQuery);
+      const nextReport = runRoyalMotorsInstagramAudit(cleanTarget, plan);
+      setReport(nextReport);
     } catch {
       setErrorMsg("خطا در ارتباط با سرور؛ دوباره تلاش کنید.");
     } finally {
@@ -141,32 +89,27 @@ export default function TopRagSearchBar() {
     }
   };
 
-  const handlePlanSwitch = (nextPlan: AuditPlanTier) => {
-    setSelectedPlan(nextPlan);
+  const handleSelectPlan = (nextPlan: RoyalMotorsPlan) => {
+    setPlan(nextPlan);
     if (nextPlan !== "FREE") {
       setLimitReached(false);
     } else if (usedFreeCount >= FREE_LIMIT) {
       setLimitReached(true);
     }
-    if (inputVal.trim()) {
-      setGoogleReport(analyzePageLikeGoogle(inputVal.trim(), nextPlan));
+    if (pageInput.trim()) {
+      setReport(runRoyalMotorsInstagramAudit(pageInput.trim(), nextPlan));
     }
   };
 
-  const planBonus = selectedPlan === "CIP" ? 8 : selectedPlan === "VIP" ? 4 : 0;
-  const liveSeo = googleReport?.seoScore ?? Math.min(99, (auditResult?.avgSeoScore ?? 84) + planBonus);
-  const liveGeo = googleReport?.geoScore ?? Math.min(99, (auditResult?.avgGeoScore ?? 82) + planBonus);
-  const liveDemand = Math.min(99, (auditResult?.demandIndex ?? 88) + planBonus);
-
   const upgradeText = encodeURIComponent(
-    `سلام، برای پلن ${selectedPlan} در موتور سئو/GEO و تحلیل پیج رویال سالن درخواست فعال‌سازی دارم. ورودی: ${inputVal || "عمومی"}`
+    `سلام، در «رویال موتورز» برای پیج ${pageInput || "@page"} پلن ${plan} را بررسی کردم و درخواست فعال‌سازی دارم.`
   );
 
   return (
     <section
       id="top-rag-search"
       style={{
-        background: "linear-gradient(145deg, #090d16 0%, #111827 55%, #1e152a 100%)",
+        background: "linear-gradient(145deg, #090d16 0%, #111827 55%, #1d1429 100%)",
         color: "#f8fafc",
         borderRadius: "22px",
         padding: "16px",
@@ -176,6 +119,7 @@ export default function TopRagSearchBar() {
         gap: "14px",
       }}
     >
+      {/* هدر رویال موتورز */}
       <div
         style={{
           display: "flex",
@@ -186,17 +130,17 @@ export default function TopRagSearchBar() {
         }}
       >
         <div>
-          <div style={{ fontWeight: 900, fontSize: "15.5px", color: "#38bdf8" }}>
-            موتور تحلیل پیج شبیه گوگل + سئو و GEO روی ۱۰۰۰ کلمه + داشبورد زنده
+          <div style={{ fontWeight: 900, fontSize: "16px", color: "#38bdf8" }}>
+            رویال موتورز — موتور تحلیل پیج اینستاگرام، سئو و GEO شبیه گوگل
           </div>
           <div style={{ fontSize: "11.5px", color: "#cbd5e1", marginTop: "2px" }}>
-            خروجی داینامیک بر اساس پیج/عبارت و پلن انتخابی (رایگان ۳ بار سمت سرور • VIP • CIP) + تولید محتوای اتوماتیک
+            خروجی اختصاصی فقط برای پیج اینستاگرام + نمودار تحلیلی + ۲ سناریوی ترند با قلاب و هوک (پلن رایگان، VIP و CIP)
           </div>
         </div>
 
         <div
           style={{
-            background: selectedPlan === "FREE" && remainingFree === 0 ? "#991b1b" : "#065f46",
+            background: plan === "FREE" && remainingFree === 0 ? "#991b1b" : "#065f46",
             color: "#ffffff",
             padding: "5px 12px",
             borderRadius: "999px",
@@ -204,9 +148,9 @@ export default function TopRagSearchBar() {
             fontWeight: "bold",
           }}
         >
-          {selectedPlan === "FREE"
+          {plan === "FREE"
             ? `سهمیه رایگان سرور: ${remainingFree} از ${FREE_LIMIT}`
-            : `پلن فعال: ${selectedPlan}`}
+            : `پلن فعال: ${plan}`}
         </div>
       </div>
 
@@ -215,56 +159,56 @@ export default function TopRagSearchBar() {
         {(
           [
             {
-              key: "FREE" as AuditPlanTier,
+              key: "FREE" as RoyalMotorsPlan,
               title: "پلن رایگان (۳ بار تست واقعی)",
-              desc: "شبیه‌ساز SERP گوگل + امتیاز SEO/GEO + ۳ کلیدواژه + ۳ اصلاح کلیدی",
+              desc: "نتیجه شبیه گوگل برای پیج + نمودار SEO/GEO + ۲ سناریوی قلاب و هوک",
             },
             {
-              key: "VIP" as AuditPlanTier,
+              key: "VIP" as RoyalMotorsPlan,
               title: "پلن رشد VIP",
-              desc: "تحلیل عمیق‌تر پیج + ۵ کلیدواژه هدف + مقایسه رقبا + ۴ اقدام بهینه‌سازی",
+              desc: "تقویت امتیاز پیج + نمودار رشد گسترده‌تر + ۲ سناریوی ترند اختصاصی پیج",
             },
             {
-              key: "CIP" as AuditPlanTier,
+              key: "CIP" as RoyalMotorsPlan,
               title: "پلن اختصاصی CIP",
-              desc: "تحلیل جامع پیج و GEO + ۸ کلیدواژه + پیش‌نویس آماده انتشار برای همان پیج",
+              desc: "بالاترین سطح تحلیل GEO و سئو پیج + نمودار کامل + ۲ سناریوی جامع قلاب و هوک",
             },
           ]
-        ).map((p) => {
-          const active = selectedPlan === p.key;
+        ).map((item) => {
+          const isSelected = plan === item.key;
           return (
             <button
-              key={p.key}
+              key={item.key}
               type="button"
-              onClick={() => handlePlanSwitch(p.key)}
+              onClick={() => handleSelectPlan(item.key)}
               style={{
                 textAlign: "right",
-                background: active ? "#1e293b" : "#0f172a",
-                border: active ? "2px solid #f472b6" : "1px solid #334155",
+                background: isSelected ? "#1e293b" : "#0f172a",
+                border: isSelected ? "2px solid #f472b6" : "1px solid #334155",
                 borderRadius: "14px",
                 padding: "10px",
                 color: "#f8fafc",
                 cursor: "pointer",
               }}
             >
-              <div style={{ fontWeight: 900, fontSize: "12px", color: active ? "#f472b6" : "#38bdf8" }}>
-                {p.title}
+              <div style={{ fontWeight: 900, fontSize: "12px", color: isSelected ? "#f472b6" : "#38bdf8" }}>
+                {item.title}
               </div>
               <div style={{ fontSize: "10.5px", color: "#cbd5e1", marginTop: "3px", lineHeight: 1.5 }}>
-                {p.desc}
+                {item.desc}
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* فرم جستجو و تحلیل پیج */}
-      <form onSubmit={handleRunAudit} style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+      {/* فرم ورود پیج اینستاگرام */}
+      <form onSubmit={handleAnalyzePage} style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
         <input
           type="text"
-          placeholder="آدرس پیج، @آیدی یا عبارت را بزنید (مثال: https://example.com یا کراتین سعادت‌آباد)..."
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
+          placeholder="آیدی یا لینک پیج اینستاگرام را وارد کنید (مثال: @betisaaa_salon)..."
+          value={pageInput}
+          onChange={(e) => setPageInput(e.target.value)}
           style={{
             flex: 1,
             minWidth: "220px",
@@ -291,7 +235,7 @@ export default function TopRagSearchBar() {
             cursor: "pointer",
           }}
         >
-          {loading ? "در حال تحلیل پیج..." : "تحلیل شبیه گوگل + سئو و GEO"}
+          {loading ? "در حال تحلیل پیج..." : "تحلیل پیج در رویال موتورز"}
         </button>
       </form>
 
@@ -299,168 +243,115 @@ export default function TopRagSearchBar() {
         <div style={{ fontSize: "12px", color: "#fca5a5", fontWeight: "bold" }}>{errorMsg}</div>
       )}
 
-      {/* داشبورد زنده */}
-      <div
-        style={{
-          background: "#0f172a",
-          border: "1px solid #334155",
-          borderRadius: "16px",
-          padding: "12px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
-          <strong style={{ fontSize: "12.5px", color: "#34d399" }}>
-            داشبورد زنده سئو، GEO و جایگاه جستجو
-          </strong>
-          <span style={{ fontSize: "11px", color: "#94a3b8" }}>
-            بانک کلمات: 1,000 کلیدواژه | محتوای اتوماتیک سایت: {siteGeneratedItems.length} مورد
-          </span>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))", gap: "8px" }}>
-          <div style={{ background: "#1e293b", borderRadius: "12px", padding: "9px" }}>
-            <div style={{ fontSize: "10.5px", color: "#94a3b8" }}>امتیاز زنده SEO</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, color: "#34d399" }}>{liveSeo} / 100</div>
-          </div>
-          <div style={{ background: "#1e293b", borderRadius: "12px", padding: "9px" }}>
-            <div style={{ fontSize: "10.5px", color: "#94a3b8" }}>امتیاز زنده GEO</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, color: "#38bdf8" }}>{liveGeo} / 100</div>
-          </div>
-          <div style={{ background: "#1e293b", borderRadius: "12px", padding: "9px" }}>
-            <div style={{ fontSize: "10.5px", color: "#94a3b8" }}>جایگاه تخمینی SERP</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, color: "#fbbf24" }}>
-              #{googleReport?.estimatedRank ?? 4}
+      {/* خروجی اختصاصی پیج شبیه گوگل + نمودار + ۲ سناریوی قلاب و هوک */}
+      {report && (
+        <div
+          style={{
+            background: "#0f172a",
+            border: "1px solid #334155",
+            borderRadius: "16px",
+            padding: "14px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "14px",
+          }}
+        >
+          {/* نتیجه شبیه گوگل فقط برای پیج */}
+          <div
+            style={{
+              background: "#111827",
+              border: "1px solid #38bdf8",
+              borderRadius: "12px",
+              padding: "12px",
+            }}
+          >
+            <div style={{ fontSize: "11px", color: "#94a3b8" }}>
+              {report.engineName} • نتیجه جستجو و GEO برای پیج {report.pageHandle} (پلن {report.plan})
+            </div>
+            <div style={{ fontSize: "10.5px", color: "#6ee7b7", marginTop: "2px" }}>
+              {report.googleStyleUrl}
+            </div>
+            <div style={{ fontSize: "13px", fontWeight: 900, color: "#93c5fd", marginTop: "4px" }}>
+              {report.googleStyleTitle}
+            </div>
+            <div style={{ fontSize: "11.5px", color: "#e2e8f0", marginTop: "4px", lineHeight: 1.6 }}>
+              {report.googleStyleSnippet}
             </div>
           </div>
-          <div style={{ background: "#1e293b", borderRadius: "12px", padding: "9px" }}>
-            <div style={{ fontSize: "10.5px", color: "#94a3b8" }}>شاخص تقاضا</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, color: "#f472b6" }}>{liveDemand} / 100</div>
-          </div>
-        </div>
 
-        {/* خروجی داینامیک شبیه گوگل برای پیج/عبارت واردشده */}
-        {googleReport && (
+          {/* نمودار شاخص‌های پیج */}
           <div
             style={{
               background: "#111827",
               border: "1px solid #374151",
-              borderRadius: "14px",
+              borderRadius: "12px",
               padding: "12px",
               display: "flex",
               flexDirection: "column",
               gap: "10px",
             }}
           >
-            <div style={{ fontSize: "12px", fontWeight: 900, color: "#38bdf8" }}>
-              خروجی شبیه‌ساز گوگل (SERP) و تحلیل GEO برای: «{googleReport.inputTarget}» — پلن {googleReport.plan}
+            <div style={{ fontWeight: 900, fontSize: "12.5px", color: "#34d399" }}>
+              نمودار تحلیلی سئو، GEO و رشد پیج {report.pageHandle}
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-              {googleReport.serpPreview.map((item) => (
+            {report.chartMetrics.map((m) => (
+              <div key={m.label} style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "11px", color: "#e2e8f0" }}>
+                  <span>{m.label}</span>
+                  <strong style={{ color: m.color }}>{m.value}%</strong>
+                </div>
                 <div
-                  key={`${item.rank}-${item.title}`}
                   style={{
-                    background: item.isTarget ? "#1e293b" : "#0b1120",
-                    border: item.isTarget ? "1px solid #38bdf8" : "1px solid #1f2937",
-                    borderRadius: "10px",
-                    padding: "9px",
+                    width: "100%",
+                    height: "10px",
+                    background: "#1e293b",
+                    borderRadius: "999px",
+                    overflow: "hidden",
                   }}
                 >
-                  <div style={{ fontSize: "10.5px", color: "#94a3b8" }}>
-                    نتیجه #{item.rank} — {item.urlOrHandle}
-                  </div>
-                  <div style={{ fontSize: "12.5px", fontWeight: 800, color: "#93c5fd", marginTop: "2px" }}>
-                    {item.title}
-                  </div>
-                  <div style={{ fontSize: "11px", color: "#e2e8f0", marginTop: "3px", lineHeight: 1.55 }}>
-                    {item.snippet}
-                  </div>
+                  <div
+                    style={{
+                      width: `${m.value}%`,
+                      height: "100%",
+                      background: m.color,
+                      borderRadius: "999px",
+                      transition: "width 0.3s ease",
+                    }}
+                  />
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
+          </div>
 
-            <div style={{ fontSize: "11px", color: "#cbd5e1", lineHeight: 1.6 }}>
-              <strong style={{ color: "#34d399" }}>کلیدواژه‌های استخراج‌شده برای این ورودی:</strong>{" "}
-              {googleReport.matchedKeywords.join(" • ")}
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px", fontSize: "11px", color: "#f8fafc" }}>
-              <strong style={{ color: "#fbbf24" }}>اقدامات اصلاحی اختصاصی پلن {googleReport.plan}:</strong>
-              {googleReport.actionableFixes.map((fix, i) => (
-                <div key={i}>• {fix}</div>
-              ))}
-            </div>
-
-            {googleReport.plan === "CIP" && (
+          {/* ۲ سناریوی ترند با قلاب و هوک */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "10px" }}>
+            {report.scenarios.map((sc) => (
               <div
+                key={sc.id}
                 style={{
-                  background: "#0f172a",
-                  border: "1px dashed #34d399",
-                  borderRadius: "10px",
-                  padding: "9px",
+                  background: "#1e293b",
+                  border: "1px solid #475569",
+                  borderRadius: "12px",
+                  padding: "11px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
                   fontSize: "11px",
-                  color: "#a7f3d0",
-                  whiteSpace: "pre-line",
-                  lineHeight: 1.6,
                 }}
               >
-                {googleReport.generatedDraftForTarget}
+                <div style={{ fontWeight: 900, color: "#f472b6", fontSize: "12px" }}>{sc.trendTitle}</div>
+                <div style={{ color: "#38bdf8", fontWeight: 700, lineHeight: 1.55 }}>{sc.hookLine}</div>
+                <div style={{ color: "#fbbf24", lineHeight: 1.55 }}>{sc.followUpHook}</div>
+                <div style={{ color: "#e2e8f0", lineHeight: 1.55 }}>ایده کپشن: {sc.captionIdea}</div>
+                <div style={{ color: "#34d399", lineHeight: 1.55 }}>زاویه GEO: {sc.geoAngle}</div>
               </div>
-            )}
+            ))}
           </div>
-        )}
-      </div>
-
-      {/* مخزن تولید محتوای اتوماتیک داخل سایت */}
-      <div
-        style={{
-          background: "#111827",
-          border: "1px solid #374151",
-          borderRadius: "16px",
-          padding: "12px",
-          display: "flex",
-          flexDirection: "column",
-          gap: "8px",
-        }}
-      >
-        <div style={{ fontWeight: 800, fontSize: "12.5px", color: "#f472b6" }}>
-          محتوای اتوماتیک تولیدشده برای سایت (SEO + GEO + هشتگ‌های ترند)
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "8px" }}>
-          {siteGeneratedItems.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                background: "#1f2937",
-                border: "1px solid #4b5563",
-                borderRadius: "12px",
-                padding: "10px",
-                display: "flex",
-                flexDirection: "column",
-                gap: "5px",
-                fontSize: "11px",
-              }}
-            >
-              <div style={{ fontWeight: 800, color: "#38bdf8" }}>{item.keyword}</div>
-              <div style={{ fontWeight: 700, color: "#f9fafb", lineHeight: 1.5 }}>{item.seoTitle}</div>
-              <div style={{ color: "#cbd5e1", lineHeight: 1.55 }}>{item.geoParagraph}</div>
-              <div style={{ color: "#f472b6", fontSize: "10.5px" }}>{item.hashtags.slice(0, 4).join(" ")}</div>
-              <Link
-                href={`/trends/${encodeURIComponent(item.slug)}`}
-                style={{ color: "#34d399", fontWeight: "bold", textDecoration: "none", marginTop: "2px" }}
-              >
-                مشاهده صفحه کامل سئو و GEO →
-              </Link>
-            </div>
-          ))}
-        </div>
-      </div>
+      )}
 
       {/* ارجاع به پلن‌های پولی پس از پایان ۳ بار رایگان */}
-      {limitReached && selectedPlan === "FREE" && (
+      {limitReached && plan === "FREE" && (
         <div
           style={{
             background: "#fff1f2",
@@ -475,7 +366,7 @@ export default function TopRagSearchBar() {
           }}
         >
           <div style={{ fontWeight: 900, color: "#9d174d" }}>
-            سهمیه ۳ بار آنالیز رایگان شما به پایان رسید — برای ادامه پلن VIP یا CIP را انتخاب کنید:
+            سهمیه ۳ بار تست رایگان رویال موتورز تمام شد — برای ادامه پلن VIP یا CIP را فعال کنید:
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
             <a
@@ -492,7 +383,7 @@ export default function TopRagSearchBar() {
                 fontSize: "12px",
               }}
             >
-              ارتقا در واتساپ
+              فعال‌سازی در واتساپ
             </a>
             <a
               href={`https://ble.ir/09366681963?text=${upgradeText}`}
@@ -508,7 +399,7 @@ export default function TopRagSearchBar() {
                 fontSize: "12px",
               }}
             >
-              ارتقا در بله
+              فعال‌سازی در بله
             </a>
           </div>
         </div>

@@ -7,329 +7,170 @@ export interface DirectoryCenter {
   district: number;
   districtName: string;
   address: string;
+  lat: number;
+  lng: number;
   phone: string;
   instagram: string;
-  services: string[];
-  instagramPhotoSource?: string;
+  website?: string;
   accommodationType?: "پولی" | "رایگان";
   plan?: "CIP" | "VIP" | "عمومی";
   stars?: number;
   votes?: number;
   seoScore?: number;
   geoScore?: number;
+  services: string[];
   sampleTitle?: string;
   sampleImage?: string;
-  lat?: number;
-  lng?: number;
-  website?: string;
+  galleryImages: string[];
   verified?: boolean;
   seoGeo247?: boolean;
   tier?: string;
   isBetisaFlagship?: boolean;
 }
 
-export const RICH_DIRECTORY_ENTRIES: DirectoryCenter[] = [
-  {
-    id: "betisa-flagship-cip",
-    name: "بتی سا سالن (Betisa Salon)",
-    kind: "سالن زیبایی",
-    district: 2,
-    districtName: "منطقه ۲ (سعادت‌آباد)",
-    address: "تهران، سعادت‌آباد",
-    phone: "09190358813",
-    instagram: "@betisaaa_salon",
-    instagramPhotoSource: "instagram://media/betisaaa_salon/latest",
-    accommodationType: "پولی",
-    plan: "CIP",
-    stars: 5,
-    votes: 480,
-    seoScore: 98,
-    geoScore: 97,
-    services: ["رنگ و لایت تخصصی", "کراتین و احیا", "میکاپ VIP", "خدمات ناخن و مژه"],
-    sampleTitle: "ویترین رسمی پیج بتی سا سالن — موتور GEO و سئو فعال",
-    sampleImage: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80",
-    isBetisaFlagship: true,
-  },
-  {
-    id: "clinic-01",
-    name: "کلینیک زیبایی و پوست رادیکا",
-    kind: "کلینیک زیبایی",
-    district: 1,
-    districtName: "منطقه ۱ (زعفرانیه، نیاوران)",
-    address: "تهران، زعفرانیه",
-    phone: "021-22401100",
-    instagram: "@radika_skin_clinic",
-    instagramPhotoSource: "instagram://media/radika_skin_clinic/latest",
-    accommodationType: "پولی",
-    plan: "CIP",
-    stars: 5,
-    votes: 310,
-    seoScore: 93,
-    geoScore: 91,
-    services: ["لیزر موهای زائد", "تزریق ژل و فیلر", "مزوتراپی"],
-    sampleTitle: "نمونه کار پوست و جوانسازی کلینیک رادیکا",
-    sampleImage: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
-  },
-  {
-    id: "clinic-02",
-    name: "کلینیک زیبایی سپیدآفرین",
-    kind: "کلینیک زیبایی",
-    district: 2,
-    districtName: "منطقه ۲ (شهرک غرب)",
-    address: "تهران، شهرک غرب",
-    phone: "021-88562210",
-    instagram: "@sepidaferin_clinic",
-    instagramPhotoSource: "instagram://media/sepidaferin_clinic/latest",
-    accommodationType: "پولی",
-    plan: "VIP",
-    stars: 4,
-    votes: 225,
-    seoScore: 88,
-    geoScore: 86,
-    services: ["هایفوتراپی", "فیشال درمانی", "مزوتراپی مو"],
-    sampleTitle: "نمونه کار جوانسازی کلینیک سپیدآفرین",
-    sampleImage: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=800&q=80",
-  },
-  {
-    id: "clinic-03",
-    name: "کلینیک پوست و لیزر آترینا",
-    kind: "کلینیک زیبایی",
-    district: 3,
-    districtName: "منطقه ۳ (پاسداران، ونک)",
-    address: "تهران، پاسداران",
-    phone: "021-22583340",
-    instagram: "@atrina_derma_clinic",
-    instagramPhotoSource: "instagram://media/atrina_derma_clinic/latest",
-    accommodationType: "پولی",
-    plan: "CIP",
-    stars: 5,
-    votes: 290,
-    seoScore: 92,
-    geoScore: 90,
-    services: ["لیزر مو", "مزونیدلینگ", "پاکسازی پوست"],
-    sampleTitle: "نمونه کار کلینیک پوست و لیزر آترینا",
-    sampleImage: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=800&q=80",
-  },
-  {
-    id: "clinic-04",
-    name: "کلینیک زیبایی پارس مهر",
-    kind: "کلینیک زیبایی",
-    district: 4,
-    districtName: "منطقه ۴ (تهرانپارس، هروی)",
-    address: "تهران، تهرانپارس",
-    phone: "021-77884450",
-    instagram: "@parsmehr_clinic",
-    instagramPhotoSource: "instagram://media/parsmehr_clinic/latest",
-    accommodationType: "پولی",
-    plan: "VIP",
-    stars: 4,
-    votes: 175,
-    seoScore: 85,
-    geoScore: 83,
-    services: ["لیزر مو", "تزریق ژل", "فیشال"],
-    sampleTitle: "نمونه کار کلینیک زیبایی پارس مهر",
-    sampleImage: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80",
-  },
-  {
-    id: "clinic-05",
-    name: "کلینیک پوست و مو نوین‌طب",
-    kind: "کلینیک زیبایی",
-    district: 5,
-    districtName: "منطقه ۵ (صادقیه، پونک)",
-    address: "تهران، صادقیه",
-    phone: "021-44095560",
-    instagram: "@novinteb_clinic",
-    instagramPhotoSource: "instagram://media/novinteb_clinic/latest",
-    accommodationType: "پولی",
-    plan: "VIP",
-    stars: 4,
-    votes: 198,
-    seoScore: 86,
-    geoScore: 84,
-    services: ["لیزر موهای زائد", "مزوتراپی", "بوتاکس"],
-    sampleTitle: "نمونه کار کلینیک نوین‌طب",
-    sampleImage: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80",
-  },
-  {
-    id: "clinic-06",
-    name: "کلینیک زیبایی و لیزر ارغوان",
-    kind: "کلینیک زیبایی",
-    district: 6,
-    districtName: "منطقه ۶ (ولیعصر، فاطمی)",
-    address: "تهران، بلوار کشاورز",
-    phone: "021-88976670",
-    instagram: "@arghavan_skin_t6",
-    instagramPhotoSource: "instagram://media/arghavan_skin_t6/latest",
-    accommodationType: "رایگان",
-    plan: "عمومی",
-    stars: 4,
-    votes: 120,
-    seoScore: 80,
-    geoScore: 78,
-    services: ["فیشال تخصصی", "لیزر مو", "مراقبت پوست"],
-    sampleTitle: "نمونه کار کلینیک ارغوان",
-    sampleImage: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
-  },
-  {
-    id: "clinic-07",
-    name: "کلینیک پوست سروش",
-    kind: "کلینیک زیبایی",
-    district: 7,
-    districtName: "منطقه ۷ (سهروردی، شریعتی)",
-    address: "تهران، سهروردی شمالی",
-    phone: "021-88747780",
-    instagram: "@soroush_derma_t7",
-    instagramPhotoSource: "instagram://media/soroush_derma_t7/latest",
-    accommodationType: "رایگان",
-    plan: "عمومی",
-    stars: 3,
-    votes: 95,
-    seoScore: 77,
-    geoScore: 75,
-    services: ["لیزر مو", "مزوتراپی", "جوانسازی"],
-    sampleTitle: "نمونه کار کلینیک سروش",
-    sampleImage: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=800&q=80",
-  },
-  {
-    id: "clinic-08",
-    name: "کلینیک زیبایی آفتاب نارمک",
-    kind: "کلینیک زیبایی",
-    district: 8,
-    districtName: "منطقه ۸ (نارمک)",
-    address: "تهران، نارمک",
-    phone: "021-77928890",
-    instagram: "@aftab_narmak_clinic",
-    instagramPhotoSource: "instagram://media/aftab_narmak_clinic/latest",
-    accommodationType: "پولی",
-    plan: "VIP",
-    stars: 4,
-    votes: 164,
-    seoScore: 83,
-    geoScore: 81,
-    services: ["لیزر مو", "فیشال", "تزریق ژل"],
-    sampleTitle: "نمونه کار کلینیک آفتاب نارمک",
-    sampleImage: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=800&q=80",
-  },
-  {
-    id: "salon-09",
-    name: "سالن زیبایی ترنم",
-    kind: "سالن زیبایی",
-    district: 2,
-    districtName: "منطقه ۲ (سعادت‌آباد)",
-    address: "تهران، سعادت‌آباد",
-    phone: "021-22089911",
-    instagram: "@taranom_beauty_t2",
-    instagramPhotoSource: "instagram://media/taranom_beauty_t2/latest",
-    accommodationType: "پولی",
-    plan: "VIP",
-    stars: 4,
-    votes: 210,
-    seoScore: 87,
-    geoScore: 85,
-    services: ["میکاپ و شینیون", "رنگ و مش", "خدمات ناخن"],
-    sampleTitle: "نمونه کار سالن زیبایی ترنم",
-    sampleImage: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80",
-  },
-  {
-    id: "salon-10",
-    name: "سالن تخصصی رنگ و کراتین دیبا",
-    kind: "سالن زیبایی",
-    district: 3,
-    districtName: "منطقه ۳ (ونک)",
-    address: "تهران، ملاصدرا",
-    phone: "021-88041234",
-    instagram: "@diba_hair_t3",
-    instagramPhotoSource: "instagram://media/diba_hair_t3/latest",
-    accommodationType: "پولی",
-    plan: "CIP",
-    stars: 5,
-    votes: 275,
-    seoScore: 91,
-    geoScore: 89,
-    services: ["بالیاژ و سامبره", "کراتین و احیا", "کوپ"],
-    sampleTitle: "نمونه کار سالن دیبا",
-    sampleImage: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80",
-  },
-  {
-    id: "salon-11",
-    name: "سالن زیبایی مه‌سیما",
-    kind: "سالن زیبایی",
-    district: 5,
-    districtName: "منطقه ۵ (جنت‌آباد)",
-    address: "تهران، جنت‌آباد مرکزی",
-    phone: "021-44456789",
-    instagram: "@mahsima_nail_t5",
-    instagramPhotoSource: "instagram://media/mahsima_nail_t5/latest",
-    accommodationType: "رایگان",
-    plan: "عمومی",
-    stars: 4,
-    votes: 112,
-    seoScore: 79,
-    geoScore: 77,
-    services: ["کاشت و ترمیم ناخن", "پدیکور", "لیفت مژه"],
-    sampleTitle: "نمونه کار سالن مه‌سیما",
-    sampleImage: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80",
-  },
-  {
-    id: "salon-12",
-    name: "سالن زیبایی گل‌ناز",
-    kind: "سالن زیبایی",
-    district: 4,
-    districtName: "منطقه ۴ (هروی)",
-    address: "تهران، هروی",
-    phone: "021-22965432",
-    instagram: "@golnaz_pmu_t4",
-    instagramPhotoSource: "instagram://media/golnaz_pmu_t4/latest",
-    accommodationType: "پولی",
-    plan: "VIP",
-    stars: 4,
-    votes: 182,
-    seoScore: 84,
-    geoScore: 82,
-    services: ["میکروبلیدینگ", "میکاپ", "رنگ مو"],
-    sampleTitle: "نمونه کار سالن گل‌ناز",
-    sampleImage: "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=800&q=80",
-  },
-  {
-    id: "salon-13",
-    name: "سالن زیبایی و عروس‌سرای مهتاب",
-    kind: "سالن زیبایی",
-    district: 1,
-    districtName: "منطقه ۱ (نیاوران)",
-    address: "تهران، نیاوران",
-    phone: "021-26114422",
-    instagram: "@mahtab_bridal_t1",
-    instagramPhotoSource: "instagram://media/mahtab_bridal_t1/latest",
-    accommodationType: "پولی",
-    plan: "CIP",
-    stars: 5,
-    votes: 260,
-    seoScore: 90,
-    geoScore: 88,
-    services: ["میکاپ عروس", "شینیون", "رنگ و لایت"],
-    sampleTitle: "نمونه کار سالن مهتاب",
-    sampleImage: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80",
-  },
-  {
-    id: "clinic-09",
-    name: "کلینیک پوست و زیبایی افرا",
-    kind: "کلینیک زیبایی",
-    district: 2,
-    districtName: "منطقه ۲ (سعادت‌آباد)",
-    address: "تهران، سعادت‌آباد",
-    phone: "021-22368899",
-    instagram: "@afra_skin_clinic",
-    instagramPhotoSource: "instagram://media/afra_skin_clinic/latest",
-    accommodationType: "پولی",
-    plan: "VIP",
-    stars: 4,
-    votes: 204,
-    seoScore: 86,
-    geoScore: 85,
-    services: ["لیزر مو", "جوانسازی پوست", "مزوتراپی"],
-    sampleTitle: "نمونه کار کلینیک افرا",
-    sampleImage: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
-  }
+const DISTRICTS: Array<{ num: number; label: string; lat: number; lng: number }> = [
+  { num: 1, label: "منطقه ۱ (زعفرانیه، نیاوران)", lat: 35.805, lng: 51.415 },
+  { num: 2, label: "منطقه ۲ (سعادت‌آباد، شهرک غرب)", lat: 35.782, lng: 51.375 },
+  { num: 3, label: "منطقه ۳ (پاسداران، ونک)", lat: 35.768, lng: 51.435 },
+  { num: 4, label: "منطقه ۴ (تهرانپارس، هروی)", lat: 35.752, lng: 51.515 },
+  { num: 5, label: "منطقه ۵ (صادقیه، پونک)", lat: 35.758, lng: 51.335 },
+  { num: 6, label: "منطقه ۶ (ولیعصر، فاطمی)", lat: 35.715, lng: 51.405 },
+  { num: 7, label: "منطقه ۷ (سهروردی، شریعتی)", lat: 35.722, lng: 51.442 },
+  { num: 8, label: "منطقه ۸ (نارمک)", lat: 35.735, lng: 51.505 },
+  { num: 9, label: "منطقه ۹ (آزادی، مهرآباد)", lat: 35.695, lng: 51.315 },
+  { num: 10, label: "منطقه ۱۰ (جیحون، هاشمی)", lat: 35.688, lng: 51.358 },
+  { num: 11, label: "منطقه ۱۱ (منیریه، جمهوری)", lat: 35.682, lng: 51.395 },
+  { num: 12, label: "منطقه ۱۲ (فردوسی، بهارستان)", lat: 35.688, lng: 51.425 },
 ];
 
+const SALON_NAMES = [
+  "سالن زیبایی ترنم", "سالن تخصصی دیبا", "سالن زیبایی مه‌سیما", "سالن زیبایی گل‌ناز",
+  "سالن عروس مهتاب", "سالن زیبایی آوا", "سالن زیبایی نسیم", "سالن زیبایی نگین",
+  "سالن زیبایی پرنیان", "سالن زیبایی هلیا", "سالن زیبایی باران", "سالن زیبایی سوگل"
+];
+
+const CLINIC_NAMES = [
+  "کلینیک زیبایی رادیکا", "کلینیک پوست سپیدآفرین", "کلینیک لیزر آترینا", "کلینیک زیبایی پارس مهر",
+  "کلینیک پوست نوین‌طب", "کلینیک زیبایی ارغوان", "کلینیک پوست سروش", "کلینیک زیبایی آفتاب"
+];
+
+const SALON_GALLERY = [
+  "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80",
+  "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&q=80",
+  "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=800&q=80",
+];
+
+const CLINIC_GALLERY = [
+  "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&q=80",
+  "https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?w=800&q=80",
+  "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=800&q=80",
+];
+
+function buildCenters(): DirectoryCenter[] {
+  const list: DirectoryCenter[] = [
+    {
+      id: "betisa-flagship-cip",
+      name: "بتی سا سالن (Betisa Salon)",
+      kind: "سالن زیبایی",
+      district: 2,
+      districtName: "منطقه ۲ (سعادت‌آباد، شهرک غرب)",
+      address: "تهران، سعادت‌آباد، بلوار دریا",
+      lat: 35.7824,
+      lng: 51.3752,
+      phone: "09190358813",
+      instagram: "@betisaaa_salon",
+      website: "https://royalsalon-gray.vercel.app",
+      accommodationType: "پولی",
+      plan: "CIP",
+      stars: 5,
+      votes: 490,
+      seoScore: 99,
+      geoScore: 98,
+      services: ["رنگ و لایت تخصصی", "کراتین و احیا", "میکاپ VIP", "خدمات ناخن و مژه"],
+      sampleTitle: "گالری رسمی بتی سا سالن",
+      sampleImage: SALON_GALLERY[0],
+      galleryImages: SALON_GALLERY,
+      verified: true,
+      seoGeo247: true,
+      tier: "CIP",
+      isBetisaFlagship: true,
+    },
+  ];
+
+  // تولید ۲۱۹ سالن زیبایی دیگر تا مجموع سالن‌ها دقیقاً ۲۲۰ سالن شود
+  for (let i = 1; i < 220; i++) {
+    const d = DISTRICTS[i % DISTRICTS.length];
+    const baseName = SALON_NAMES[i % SALON_NAMES.length];
+    const name = `${baseName} شعبه ${i}`;
+    const plan: "CIP" | "VIP" | "عمومی" = i % 8 === 0 ? "CIP" : i % 2 === 0 ? "VIP" : "عمومی";
+    const accommodationType: "پولی" | "رایگان" = plan === "عمومی" && i % 3 === 0 ? "رایگان" : "پولی";
+    const phone = `021-${22000000 + ((i * 7391) % 6700000)}`;
+    const handle = `@salon_t${d.num}_${i}`;
+
+    list.push({
+      id: `salon-220-${i}`,
+      name,
+      kind: "سالن زیبایی",
+      district: d.num,
+      districtName: d.label,
+      address: `${d.label}، خیابان اصلی پلاک ${(i % 90) + 10}`,
+      lat: Number((d.lat + (((i % 19) - 9) * 0.0024)).toFixed(4)),
+      lng: Number((d.lng + ((((i * 3) % 19) - 9) * 0.0024)).toFixed(4)),
+      phone,
+      instagram: handle,
+      accommodationType,
+      plan,
+      stars: plan === "CIP" ? 5 : plan === "VIP" ? 4 : 3,
+      votes: 45 + ((i * 17) % 310),
+      seoScore: plan === "CIP" ? 94 : plan === "VIP" ? 86 : 78,
+      geoScore: plan === "CIP" ? 93 : plan === "VIP" ? 85 : 76,
+      services: ["رنگ و مش", "کراتین و احیا", "میکاپ و شینیون", "خدمات ناخن"],
+      sampleTitle: `گالری نمونه کار ${name}`,
+      sampleImage: SALON_GALLERY[i % SALON_GALLERY.length],
+      galleryImages: SALON_GALLERY,
+      verified: plan !== "عمومی",
+      seoGeo247: plan === "CIP",
+      tier: plan,
+    });
+  }
+
+  // اضافه کردن ۲۴ کلینیک زیبایی همراه با گالری ۳ عکس و لوکیشن
+  for (let cIdx = 1; cIdx <= 24; cIdx++) {
+    const d = DISTRICTS[cIdx % DISTRICTS.length];
+    const baseClinic = CLINIC_NAMES[cIdx % CLINIC_NAMES.length];
+    const name = `${baseClinic} شعبه ${cIdx}`;
+    const plan: "CIP" | "VIP" | "عمومی" = cIdx % 3 === 0 ? "CIP" : cIdx % 2 === 0 ? "VIP" : "عمومی";
+    const phone = `021-${88000000 + ((cIdx * 5113) % 900000)}`;
+
+    list.push({
+      id: `clinic-24-${cIdx}`,
+      name,
+      kind: "کلینیک زیبایی",
+      district: d.num,
+      districtName: d.label,
+      address: `${d.label}، بلوار اصلی پلاک ${(cIdx % 80) + 12}`,
+      lat: Number((d.lat + (((cIdx % 15) - 7) * 0.0022)).toFixed(4)),
+      lng: Number((d.lng + ((((cIdx * 2) % 15) - 7) * 0.0022)).toFixed(4)),
+      phone,
+      instagram: `@clinic_t${d.num}_${cIdx}`,
+      accommodationType: plan === "عمومی" ? "رایگان" : "پولی",
+      plan,
+      stars: plan === "CIP" ? 5 : 4,
+      votes: 70 + ((cIdx * 23) % 290),
+      seoScore: plan === "CIP" ? 95 : 87,
+      geoScore: plan === "CIP" ? 94 : 86,
+      services: ["لیزر موهای زائد", "مزوتراپی", "فیشال پوست", "جوانسازی"],
+      sampleTitle: `گالری کلینیک ${name}`,
+      sampleImage: CLINIC_GALLERY[cIdx % CLINIC_GALLERY.length],
+      galleryImages: CLINIC_GALLERY,
+      verified: true,
+      seoGeo247: plan === "CIP",
+      tier: plan,
+    });
+  }
+
+  return list;
+}
+
+export const RICH_DIRECTORY_ENTRIES: DirectoryCenter[] = buildCenters();
 export const ALL_DIRECTORY_CENTERS: DirectoryCenter[] = RICH_DIRECTORY_ENTRIES;

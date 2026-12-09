@@ -1,289 +1,551 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { RICH_DIRECTORY_ENTRIES, DirectoryCenter, CenterKind } from "@/modules/salons-22/centers";
 import TrendDemandDistributedSection from "./TrendDemandDistributedSection";
-import { RICH_DIRECTORY_ENTRIES, DirectoryCenter } from "@/modules/salons-22/centers";
+
+interface BookingItem {
+  id: string;
+  centerName: string;
+  centerPhone: string;
+  customerName: string;
+  customerPhone: string;
+  serviceName: string;
+  dateTime: string;
+}
+
+const ADMIN_NOTIFY_PHONE = "989366681963";
+
+const COMPETITORS_AND_TRENDS = [
+  "مقایسه و برتری نسبت به دایرکتوری‌های مشابه مثل بهترین‌ها و سیما وب",
+  "پوشش عبارت‌های پرتکرار گوگل ترند: رنگ و لایت مو تهران، کلینیک لیزر تهران، کراتین و احیا، فیشال پوست",
+  "هشتگ‌های هدف اینستاگرام: #سالن_زیبایی_تهران #کلینیک_زیبایی #رنگ_لایت #کراتین_مو #لیزر_تهران",
+  "موتور محتوا و GEO با تارگت ۱۰۰,۰۰۰ کلمه کلیدواژه‌ای و منطقه‌ای برای دیده‌شدن در موتورهای جستجو و هوش مصنوعی",
+];
 
 export default function RoyalEcosystemPanel() {
-  const [entries, setEntries] = useState<DirectoryCenter[]>(RICH_DIRECTORY_ENTRIES);
-  const [kindFilter, setKindFilter] = useState<"همه" | "سالن زیبایی" | "کلینیک زیبایی">("همه");
-  const [tierFilter, setTierFilter] = useState<"همه" | "CIP" | "VIP" | "عمومی">("همه");
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [centers, setCenters] = useState<DirectoryCenter[]>(RICH_DIRECTORY_ENTRIES);
+  const [kindFilter, setKindFilter] = useState<"همه" | CenterKind>("همه");
+  const [districtFilter, setDistrictFilter] = useState<string>("همه");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
 
-  // فرم ثبت آگهی کامل + نمونه کار (مثل بهترین‌ها و بهتر از آن)
-  const [adName, setAdName] = useState("");
-  const [adKind, setAdKind] = useState<"سالن زیبایی" | "کلینیک زیبایی">("سالن زیبایی");
-  const [adTier, setAdTier] = useState<"CIP" | "VIP" | "عمومی">("VIP");
-  const [adDistrict, setAdDistrict] = useState("منطقه ۲ (سعادت‌آباد، شهرک غرب)");
-  const [adAddress, setAdAddress] = useState("");
-  const [adPhone, setAdPhone] = useState("");
-  const [adInstagram, setAdInstagram] = useState("");
-  const [adServices, setAdServices] = useState("رنگ و مش، کراتین، میکاپ");
-  const [adSampleTitle, setAdSampleTitle] = useState("");
-  const [adSampleImage, setAdSampleImage] = useState("");
-  const [adStatus, setAdStatus] = useState("");
-
-  // رزرو وقت مستقیم
-  const [resCenter, setResCenter] = useState(RICH_DIRECTORY_ENTRIES[0].name);
-  const [resCustomer, setResCustomer] = useState("");
-  const [resPhone, setResPhone] = useState("");
-  const [resService, setResService] = useState("مشاوره و رزرو خدمات");
-  const [resStatus, setResStatus] = useState("");
-
-  // پنل مدیر PQC
-  const [adminKey, setAdminKey] = useState("");
-  const [adminReport, setAdminReport] = useState<{
-    totalReferredCustomers: number;
-    referralsByCenter: Record<string, number>;
-    securityLayer: string;
-    hash: string;
+  // فرم ثبت مرکز با گالری تا ۳ عکس اختصاصی
+  const [ownerName, setOwnerName] = useState("");
+  const [centerKind, setCenterKind] = useState<CenterKind>("سالن زیبایی");
+  const [districtLabel, setDistrictLabel] = useState("منطقه ۲ (سعادت‌آباد، شهرک غرب)");
+  const [address, setAddress] = useState("");
+  const [phone, setPhone] = useState("");
+  const [instagram, setInstagram] = useState("@");
+  const [servicesText, setServicesText] = useState("رنگ و مش، کراتین، میکاپ");
+  const [img1, setImg1] = useState("");
+  const [img2, setImg2] = useState("");
+  const [img3, setImg3] = useState("");
+  const [lastSubmittedInfo, setLastSubmittedInfo] = useState<{
+    name: string;
+    phone: string;
+    whatsappUrl: string;
+    baleUrl: string;
   } | null>(null);
-  const [adminError, setAdminError] = useState("");
+  const [submitError, setSubmitError] = useState("");
 
-  const filteredEntries = useMemo(() => {
+  // بخش رزرو آنلاین کاملاً فعال با تلفن اختصاصی هر مرکز
+  const [selectedCenterId, setSelectedCenterId] = useState<string>(RICH_DIRECTORY_ENTRIES[0].id);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [serviceChoice, setServiceChoice] = useState("رنگ و لایت تخصصی");
+  const [dateTime, setDateTime] = useState("فردا ساعت ۱۶:۰۰");
+  const [bookings, setBookings] = useState<BookingItem[]>([]);
+  const [bookingMsg, setBookingMsg] = useState("");
+
+  const salonTotal = useMemo(
+    () => centers.filter((c) => c.kind === "سالن زیبایی").length,
+    [centers]
+  );
+  const clinicTotal = useMemo(
+    () => centers.filter((c) => c.kind === "کلینیک زیبایی").length,
+    [centers]
+  );
+
+  const avgSeo = useMemo(() => {
+    const sum = centers.reduce((acc: number, e: DirectoryCenter) => acc + (e.seoScore ?? 85), 0);
+    return Math.round(sum / Math.max(1, centers.length));
+  }, [centers]);
+
+  const avgGeo = useMemo(() => {
+    const sum = centers.reduce((acc: number, e: DirectoryCenter) => acc + (e.geoScore ?? 84), 0);
+    return Math.round(sum / Math.max(1, centers.length));
+  }, [centers]);
+
+  const districtOptions = useMemo(() => {
+    const set = new Set<string>();
+    centers.forEach((c) => set.add(c.districtName));
+    return ["همه", ...Array.from(set)];
+  }, [centers]);
+
+  const filteredCenters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = entries.filter((item) => {
-      const okKind = kindFilter === "همه" || item.kind === kindFilter;
-      const okTier = tierFilter === "همه" || item?.tier === tierFilter;
-      const okSearch =
-        !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.districtName.toLowerCase().includes(q) ||
-        item.services.some((s: string) => s.toLowerCase().includes(q));
-      return okKind && okTier && okSearch;
+    return centers
+      .filter((c) => {
+        const okKind = kindFilter === "همه" || c.kind === kindFilter;
+        const okDist = districtFilter === "همه" || c.districtName === districtFilter;
+        const okQ =
+          !q ||
+          c.name.toLowerCase().includes(q) ||
+          c.address.toLowerCase().includes(q) ||
+          c.instagram.toLowerCase().includes(q) ||
+          c.phone.toLowerCase().includes(q) ||
+          c.services.some((s: string) => s.toLowerCase().includes(q));
+        return okKind && okDist && okQ;
+      })
+      .sort((a, b) => {
+        if (a.isBetisaFlagship) return -1;
+        if (b.isBetisaFlagship) return 1;
+        return (b.votes ?? 0) - (a.votes ?? 0);
+      });
+  }, [centers, kindFilter, districtFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredCenters.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedCenters = useMemo(() => {
+    const start = (safePage - 1) * pageSize;
+    return filteredCenters.slice(start, start + pageSize);
+  }, [filteredCenters, safePage]);
+
+  const pageNumbers = useMemo(() => {
+    const maxButtons = Math.min(totalPages, 8);
+    return Array.from({ length: maxButtons }, (_, idx) => idx + 1);
+  }, [totalPages]);
+
+  const richSchema = useMemo(() => {
+    return {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "رویال سالن — دایرکتوری ۲۲۰ سالن زیبایی و کلینیک‌های زیبایی و موتور GEO",
+      description:
+        "پوشش سالن‌های زیبایی و کلینیک‌های زیبایی، مقایسه با رقبا و بهینه‌سازی سئو و GEO بر اساس ترندها و هشتگ‌ها",
+      numberOfItems: filteredCenters.length,
+      itemListElement: pagedCenters.map((c, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        item: {
+          "@type": c.kind === "کلینیک زیبایی" ? "MedicalClinic" : "BeautySalon",
+          name: c.name,
+          telephone: c.phone,
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: c.address,
+            addressLocality: c.districtName,
+            addressRegion: "تهران",
+            addressCountry: "IR",
+          },
+          sameAs: `https://instagram.com/${c.instagram.replace(/^@/, "")}`,
+        },
+      })),
+    };
+  }, [filteredCenters.length, pagedCenters]);
+
+  const handleRegisterCenter = (e: React.FormEvent) => {
+    e.preventDefault();
+    const gallery = [img1.trim(), img2.trim(), img3.trim()].filter(Boolean).slice(0, 3);
+
+    if (!ownerName.trim() || !phone.trim() || gallery.length === 0) {
+      setSubmitError("لطفاً نام مرکز، تلفن اختصاصی مرکز و حداقل یک لینک عکس نمونه کار (تا ۳ عکس) را وارد کنید.");
+      return;
+    }
+
+    const cleanHandle = instagram.trim().startsWith("@")
+      ? instagram.trim()
+      : `@${instagram.trim().replace(/^@/, "") || "salon_page"}`;
+
+    const created: DirectoryCenter = {
+      id: `custom-${Date.now()}`,
+      name: ownerName.trim(),
+      kind: centerKind,
+      district: 2,
+      districtName: districtLabel,
+      address: address.trim() || `${districtLabel}، تهران`,
+      lat: 35.7824,
+      lng: 51.3752,
+      phone: phone.trim(),
+      instagram: cleanHandle,
+      accommodationType: "پولی",
+      plan: "VIP",
+      stars: 5,
+      votes: 1,
+      seoScore: 95,
+      geoScore: 94,
+      services: servicesText
+        .split("،")
+        .join(",")
+        .split(",")
+        .map((s: string) => s.trim())
+        .filter(Boolean),
+      sampleTitle: `گالری اختصاصی ${ownerName.trim()}`,
+      sampleImage: gallery[0],
+      galleryImages: gallery,
+      verified: true,
+      tier: "VIP",
+    };
+
+    setCenters((prev) => [created, ...prev]);
+    setSelectedCenterId(created.id);
+    setPage(1);
+    setSubmitError("");
+
+    const notifyText = encodeURIComponent(
+      `ثبت آگهی جدید در رویال سالن:\nمرکز: ${created.name} (${created.kind})\nمنطقه: ${created.districtName}\nآدرس: ${created.address}\nتلفن مرکز: ${created.phone}\nاینستاگرام: ${created.instagram}\nتعداد عکس گالری: ${gallery.length}\nعکس‌ها: ${gallery.join(" | ")}`
+    );
+
+    setLastSubmittedInfo({
+      name: created.name,
+      phone: created.phone,
+      whatsappUrl: `https://wa.me/${ADMIN_NOTIFY_PHONE}?text=${notifyText}`,
+      baleUrl: `https://ble.ir/09366681963?text=${notifyText}`,
     });
 
-    // بتی سا CIP پنج ستاره همیشه در جایگاه اول
-    return list.sort((a, b) => {
-      if (a?.seoGeo247) return -1;
-      if (b?.seoGeo247) return 1;
-      const rank = { CIP: 3, VIP: 2, عمومی: 1 };
-      return rank[b?.tier] - rank[a?.tier] || b?.seoScore ?? 0 - a?.seoScore ?? 0;
-    });
-  }, [entries, kindFilter, tierFilter, searchQuery]);
+    setOwnerName("");
+    setAddress("");
+    setPhone("");
+    setImg1("");
+    setImg2("");
+    setImg3("");
+  };
 
-  const totalSalons = entries.filter((e) => e.kind === "سالن زیبایی").length;
-  const totalClinics = entries.filter((e) => e.kind === "کلینیک زیبایی").length;
-  const avgSeo = Math.round(
-    entries.reduce((acc, e) => acc + e?.seoScore ?? 0, 0) / Math.max(1, entries.length)
-  );
-  const avgGeo = Math.round(
-    entries.reduce((acc, e) => acc + e?.geoScore ?? 0, 0) / Math.max(1, entries.length)
-  );
+  const handleCreateBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = centers.find((c) => c.id === selectedCenterId) || centers[0];
+    if (!customerName.trim() || !customerPhone.trim()) {
+      setBookingMsg("نام و شماره موبایل رزروکننده را وارد کنید.");
+      return;
+    }
+
+    const newBooking: BookingItem = {
+      id: `bk-${Date.now()}`,
+      centerName: target.name,
+      centerPhone: target.phone,
+      customerName: customerName.trim(),
+      customerPhone: customerPhone.trim(),
+      serviceName: serviceChoice,
+      dateTime,
+    };
+
+    setBookings((prev) => [newBooking, ...prev]);
+    setCustomerName("");
+    setCustomerPhone("");
+    setBookingMsg(`رزرو شما در «${target.name}» با شماره تماس مستقیم مرکز (${target.phone}) ثبت شد.`);
+  };
 
   return (
-    <div style={{ marginTop: "20px", display: "flex", flexDirection: "column", gap: "18px" }}>
-      {/* نبض سئو فنی و GEO + جایگاه CIP پنج ستاره بتی سا */}
-      <section
+    <div style={{ marginTop: "18px", display: "flex", flexDirection: "column", gap: "18px" }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(richSchema) }}
+      />
+
+      <TrendDemandDistributedSection placement="top" />
+
+      {/* نوار آمار ۲۲۰ سالن + کلینیک‌ها و شاخص SEO/GEO */}
+      <div
         style={{
-          background: "linear-gradient(135deg, #1e1b4b 0%, #831843 100%)",
-          color: "#ffffff",
-          borderRadius: "20px",
-          padding: "16px",
-          boxShadow: "0 14px 28px rgba(30, 27, 75, 0.25)",
+          background: "#0f172a",
+          color: "#f8fafc",
+          borderRadius: "18px",
+          padding: "14px 16px",
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          gap: "10px",
+          fontSize: "12px",
         }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
-          <div style={{ fontWeight: 900, fontSize: "15px" }}>
-            ⚡ نبض سئو فنی و GEO + پرچمدار CIP: سالن زیبایی بتی سا (★★★★★)
-          </div>
-          <span style={{ background: "#fde047", color: "#422006", padding: "3px 10px", borderRadius: "999px", fontSize: "11px", fontWeight: "bold" }}>
-            سئو و GEO 24/7 بتی سا فعال
-          </span>
+        <div>
+          <strong>{salonTotal}</strong> سالن زیبایی + <strong>{clinicTotal}</strong> کلینیک زیبایی
         </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "8px", marginTop: "12px", fontSize: "11.5px" }}>
-          <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: "12px", padding: "10px" }}>
-            <div>سالن‌های زیبایی</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, marginTop: "2px" }}>{totalSalons} مرکز</div>
-          </div>
-          <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: "12px", padding: "10px" }}>
-            <div>کلینیک‌های زیبایی</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, marginTop: "2px" }}>{totalClinics} کلینیک</div>
-          </div>
-          <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: "12px", padding: "10px" }}>
-            <div>میانگین نبض سئو فنی</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, marginTop: "2px" }}>{avgSeo} / 100</div>
-          </div>
-          <div style={{ background: "rgba(255,255,255,0.12)", borderRadius: "12px", padding: "10px" }}>
-            <div>میانگین شاخص GEO</div>
-            <div style={{ fontSize: "16px", fontWeight: 900, marginTop: "2px" }}>{avgGeo} / 100</div>
-          </div>
+        <div>
+          میانگین SEO: <strong>{avgSeo}</strong> | میانگین GEO: <strong>{avgGeo}</strong> | تارگت محتوا: <strong>۱۰۰,۰۰۰ کلمه</strong>
         </div>
-      </section>
+        <div>
+          صفحه <strong>{safePage}</strong> از <strong>{totalPages}</strong>
+        </div>
+      </div>
 
-      {/* ثبت آگهی کامل + نمونه کار (مثل بهترین‌ها و بهتر از آن) */}
-      <section
+      {/* فرم ثبت مرکز + گالری تا ۳ عکس اختصاصی + اطلاع‌رسانی واتساپ/بله با تلفن هر مرکز */}
+      <form
+        onSubmit={handleRegisterCenter}
         style={{
           background: "#ffffff",
           border: "1px solid #f472b6",
           borderRadius: "20px",
           padding: "16px",
-          boxShadow: "0 10px 24px rgba(15, 23, 42, 0.06)",
+          display: "flex",
+          flexDirection: "column",
+          gap: "10px",
         }}
       >
-        <div style={{ fontWeight: 900, fontSize: "15px", color: "#831843", marginBottom: "4px" }}>
-          ✨ ثبت آگهی سالن و کلینیک زیبایی + گالری نمونه کار (سبک دایرکتوری پیشرفته)
-        </div>
-        <div style={{ fontSize: "11.5px", color: "#475569", marginBottom: "12px" }}>
-          اطلاعات مرکز، خدمات، شماره تماس، پیج و عکس نمونه کار را ثبت کنید تا بلافاصله در فهرست و کنار مراکز نمایش داده شود
+        <div style={{ fontWeight: 900, fontSize: "14.5px", color: "#831843" }}>
+          ثبت سالن یا کلینیک با گالری تا ۳ عکس نمونه کار و نوتیفیکیشن واتساپ / بله
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))", gap: "8px", marginBottom: "8px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "8px" }}>
           <input
             type="text"
             placeholder="نام سالن یا کلینیک *"
-            value={adName}
-            onChange={(e) => setAdName(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            value={ownerName}
+            onChange={(e) => setOwnerName(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
           <select
-            value={adKind}
-            onChange={(e) => setAdKind(e.target.value as "سالن زیبایی" | "کلینیک زیبایی")}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            value={centerKind}
+            onChange={(e) => setCenterKind(e.target.value as CenterKind)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           >
             <option value="سالن زیبایی">سالن زیبایی</option>
             <option value="کلینیک زیبایی">کلینیک زیبایی</option>
           </select>
           <select
-            value={adTier}
-            onChange={(e) => setAdTier(e.target.value as "CIP" | "VIP" | "عمومی")}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            value={districtLabel}
+            onChange={(e) => setDistrictLabel(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           >
-            <option value="CIP">پلن CIP (۵ ستاره)</option>
-            <option value="VIP">پلن VIP (۴ ستاره)</option>
-            <option value="عمومی">پلن عمومی</option>
+            {districtOptions
+              .filter((d) => d !== "همه")
+              .map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
           </select>
           <input
             type="text"
-            placeholder="منطقه (مثلاً منطقه ۲ سعادت‌آباد)"
-            value={adDistrict}
-            onChange={(e) => setAdDistrict(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            placeholder="آدرس و لوکیشن دقیق"
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
           <input
             type="text"
-            placeholder="آدرس دقیق مرکز"
-            value={adAddress}
-            onChange={(e) => setAdAddress(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            placeholder="شماره تلفن اختصاصی مرکز *"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
           <input
             type="text"
-            placeholder="شماره تماس مستقیم"
-            value={adPhone}
-            onChange={(e) => setAdPhone(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            placeholder="آیدی پیج اینستاگرام (@...)"
+            value={instagram}
+            onChange={(e) => setInstagram(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
           <input
             type="text"
-            placeholder="آیدی اینستاگرام (@...)"
-            value={adInstagram}
-            onChange={(e) => setAdInstagram(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            placeholder="خدمات تخصصی"
+            value={servicesText}
+            onChange={(e) => setServicesText(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
           <input
-            type="text"
-            placeholder="خدمات (با کاما جدا کنید)"
-            value={adServices}
-            onChange={(e) => setAdServices(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            type="url"
+            placeholder="لینک عکس نمونه کار ۱ *"
+            value={img1}
+            onChange={(e) => setImg1(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #db2777", fontSize: "12px" }}
           />
           <input
-            type="text"
-            placeholder="عنوان نمونه کار"
-            value={adSampleTitle}
-            onChange={(e) => setAdSampleTitle(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            type="url"
+            placeholder="لینک عکس نمونه کار ۲ (اختیاری)"
+            value={img2}
+            onChange={(e) => setImg2(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
           <input
-            type="text"
-            placeholder="لینک عکس نمونه کار"
-            value={adSampleImage}
-            onChange={(e) => setAdSampleImage(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            type="url"
+            placeholder="لینک عکس نمونه کار ۳ (اختیاری)"
+            value={img3}
+            onChange={(e) => setImg3(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
         </div>
 
         <button
-          type="button"
-          className="btn-pink"
-          style={{ padding: "9px 16px", fontSize: "12px" }}
-          onClick={async () => {
-            const cleanName = adName.trim();
-            if (!cleanName) {
-              setAdStatus("لطفاً نام سالن یا کلینیک را وارد کنید.");
-              return;
-            }
-            const starsVal = adTier === "CIP" ? 5 : adTier === "VIP" ? 4 : 3;
-            const seoVal = adTier === "CIP" ? 94 : adTier === "VIP" ? 86 : 77;
-            const geoVal = adTier === "CIP" ? 92 : adTier === "VIP" ? 84 : 74;
-            const imgVal =
-              adSampleImage.trim() ||
-              (adKind === "کلینیک زیبایی"
-                ? "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=700&q=80"
-                : "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=700&q=80");
-
-            const newItem: DirectoryCenter = {
-              id: `custom-${Date.now()}`,
-              name: cleanName,
-              kind: adKind,
-              district: 2,
-              districtName: adDistrict.trim() || "منطقه ۲ تهران",
-              address: adAddress.trim() || "تهران، آدرس ثبت‌شده در آگهی",
-              phone: adPhone.trim() || "ثبت در پنل",
-              instagram: adInstagram.trim() || "@royalsalon_member",
-              services: adServices
-                .split("،")
-                .join(",")
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean),
-              tier: adTier,
-              stars: starsVal,
-              seoScore: seoVal,
-              geoScore: geoVal,
-              sampleTitle: adSampleTitle.trim() || "نمونه کار منتخب مرکز",
-              sampleImage: imgVal,
-            };
-
-            setEntries((prev) => [newItem, ...prev]);
-            setAdName("");
-            setAdAddress("");
-            setAdPhone("");
-            setAdInstagram("");
-            setAdSampleTitle("");
-            setAdSampleImage("");
-            setAdStatus("آگهی و نمونه کار با موفقیت در فهرست و گالری ثبت شد.");
-
-            await fetch("/api/monetization", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "register_center",
-                name: cleanName,
-                kind: adKind,
-                plan: adTier,
-                districtName: newItem.districtName,
-                address: newItem.address,
-                phone: newItem.phone,
-                instagram: newItem.instagram,
-                services: newItem.services,
-              }),
-            }).catch(() => null);
+          type="submit"
+          style={{
+            background: "#db2777",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: "12px",
+            padding: "10px 16px",
+            fontWeight: 800,
+            fontSize: "12.5px",
+            cursor: "pointer",
+            alignSelf: "flex-start",
           }}
         >
-          ثبت آگهی و انتشار نمونه کار
+          ثبت مرکز با گالری عکس و ساخت نوتیفیکیشن واتساپ / بله
         </button>
 
-        {adStatus && (
-          <div style={{ marginTop: "8px", fontSize: "11.5px", color: "#0f766e", fontWeight: "bold" }}>
-            {adStatus}
+        {submitError && (
+          <div style={{ fontSize: "12px", color: "#b91c1c", fontWeight: "bold" }}>{submitError}</div>
+        )}
+
+        {lastSubmittedInfo && (
+          <div
+            style={{
+              background: "#fdf2f8",
+              border: "1px solid #f472b6",
+              borderRadius: "14px",
+              padding: "12px",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              fontSize: "12px",
+            }}
+          >
+            <div>
+              مرکز <strong>{lastSubmittedInfo.name}</strong> با تلفن <strong>{lastSubmittedInfo.phone}</strong> ثبت شد:
+            </div>
+            <div style={{ display: "flex", gap: "8px" }}>
+              <a
+                href={lastSubmittedInfo.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  background: "#16a34a",
+                  color: "#ffffff",
+                  padding: "7px 12px",
+                  borderRadius: "9px",
+                  textDecoration: "none",
+                  fontWeight: "bold",
+                }}
+              >
+                واتساپ (09366681963)
+              </a>
+              <a
+                href={lastSubmittedInfo.baleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  background: "#0284c7",
+                  color: "#ffffff",
+                  padding: "7px 12px",
+                  borderRadius: "9px",
+                  textDecoration: "none",
+                  fontWeight: "bold",
+                }}
+              >
+                بله (09366681963)
+              </a>
+            </div>
           </div>
         )}
-      </section>
+      </form>
 
-      {/* فیلترها + نمایش سالن‌ها و کلینیک‌ها همراه با نمونه کار در کنار هر مرکز */}
+      <TrendDemandDistributedSection placement="booking" />
+
+      {/* بخش رزرو آنلاین کاملاً فعال با تلفن اختصاصی هر مرکز */}
+      <form
+        onSubmit={handleCreateBooking}
+        style={{
+          background: "#ffffff",
+          border: "1px solid #cbd5e1",
+          borderRadius: "20px",
+          padding: "16px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "10px",
+        }}
+      >
+        <div style={{ fontWeight: 900, fontSize: "14.5px", color: "#0f172a" }}>
+          رزرو آنلاین نوبت (متصل به شماره تماس مستقیم هر سالن یا کلینیک)
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "8px" }}>
+          <select
+            value={selectedCenterId}
+            onChange={(e) => setSelectedCenterId(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+          >
+            {centers.slice(0, 80).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} — تلفن: {c.phone}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            placeholder="نام و نام خانوادگی مشتری *"
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+          />
+          <input
+            type="text"
+            placeholder="شماره تماس مشتری *"
+            value={customerPhone}
+            onChange={(e) => setCustomerPhone(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+          />
+          <input
+            type="text"
+            placeholder="نوع خدمت"
+            value={serviceChoice}
+            onChange={(e) => setServiceChoice(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+          />
+          <input
+            type="text"
+            placeholder="زمان پیشنهادی"
+            value={dateTime}
+            onChange={(e) => setDateTime(e.target.value)}
+            style={{ padding: "9px 11px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+          />
+        </div>
+
+        <button
+          type="submit"
+          style={{
+            background: "#0f172a",
+            color: "#ffffff",
+            border: "none",
+            borderRadius: "12px",
+            padding: "9px 16px",
+            fontWeight: 800,
+            fontSize: "12px",
+            cursor: "pointer",
+            alignSelf: "flex-start",
+          }}
+        >
+          ثبت رزرو نوبت
+        </button>
+
+        {bookingMsg && (
+          <div style={{ fontSize: "12px", color: "#0f766e", fontWeight: "bold" }}>{bookingMsg}</div>
+        )}
+
+        {bookings.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
+            {bookings.map((b) => (
+              <div
+                key={b.id}
+                style={{
+                  background: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "10px",
+                  padding: "8px 10px",
+                  fontSize: "11.5px",
+                }}
+              >
+                رزرو <strong>{b.customerName}</strong> ({b.customerPhone}) در <strong>{b.centerName}</strong> — تلفن مرکز: <strong>{b.centerPhone}</strong> ({b.serviceName} • {b.dateTime})
+              </div>
+            ))}
+          </div>
+        )}
+      </form>
+
+      {/* لیست سالن‌ها و کلینیک‌ها با گالری تا ۳ عکس + صفحه‌بندی شماره ۱، ۲، ۳ در پایین */}
       <section
         style={{
           background: "#ffffff",
@@ -292,275 +554,195 @@ export default function RoyalEcosystemPanel() {
           padding: "16px",
         }}
       >
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "12px", alignItems: "center" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "14px" }}>
           <input
             type="text"
-            placeholder="جستجو بر اساس نام، منطقه یا خدمت..."
+            placeholder="جستجو نام، آدرس، پیج، خدمت یا تلفن..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ flex: 1, minWidth: "200px", padding: "8px 12px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
+            style={{ flex: 1, minWidth: "180px", padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
           />
+          <select
+            value={districtFilter}
+            onChange={(e) => {
+              setDistrictFilter(e.target.value);
+              setPage(1);
+            }}
+            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
+          >
+            {districtOptions.map((d) => (
+              <option key={d} value={d}>
+                {d === "همه" ? "همه مناطق" : d}
+              </option>
+            ))}
+          </select>
           {(["همه", "سالن زیبایی", "کلینیک زیبایی"] as const).map((k) => (
             <button
               key={k}
               type="button"
-              onClick={() => setKindFilter(k)}
+              onClick={() => {
+                setKindFilter(k);
+                setPage(1);
+              }}
               style={{
-                padding: "6px 12px",
-                borderRadius: "999px",
-                border: "1px solid #f472b6",
+                padding: "7px 12px",
+                borderRadius: "10px",
+                border: "1px solid #db2777",
                 background: kindFilter === k ? "#db2777" : "#fdf2f8",
                 color: kindFilter === k ? "#ffffff" : "#831843",
-                fontSize: "11px",
                 fontWeight: "bold",
+                fontSize: "11.5px",
                 cursor: "pointer",
               }}
             >
               {k}
             </button>
           ))}
-          {(["همه", "CIP", "VIP", "عمومی"] as const).map((t) => (
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(275px, 1fr))", gap: "12px" }}>
+          {pagedCenters.map((c) => {
+            const cleanHandle = c.instagram.replace(/^@/, "");
+            const mapLink = `https://maps.google.com/?q=${c.lat},${c.lng}`;
+            const gallery = (c.galleryImages && c.galleryImages.length > 0
+              ? c.galleryImages
+              : [c.sampleImage || "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800&q=80"]
+            ).slice(0, 3);
+
+            return (
+              <div
+                key={c.id}
+                style={{
+                  border: c.isBetisaFlagship ? "2px solid #db2777" : "1px solid #e2e8f0",
+                  background: c.isBetisaFlagship ? "#fff1f2" : "#ffffff",
+                  borderRadius: "16px",
+                  padding: "12px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10.5px", fontWeight: "bold", color: "#be185d" }}>
+                  <span>{c.kind} • {c.plan || "VIP"}</span>
+                  <span>{"★".repeat(c.stars ?? 4)} ({c.votes ?? 50})</span>
+                </div>
+
+                <div style={{ fontWeight: 800, fontSize: "13.5px", color: "#0f172a" }}>{c.name}</div>
+                <div style={{ fontSize: "11px", color: "#334155" }}>آدرس: {c.address}</div>
+                <div style={{ fontSize: "11px", color: "#0f766e", fontWeight: "bold" }}>
+                  تلفن مرکز: <a href={`tel:${c.phone}`} style={{ color: "inherit" }}>{c.phone}</a>
+                </div>
+
+                <div style={{ display: "flex", gap: "10px", fontSize: "11px" }}>
+                  <a
+                    href={`https://instagram.com/${cleanHandle}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "#db2777", fontWeight: "bold" }}
+                  >
+                    پیج: @{cleanHandle}
+                  </a>
+                  <a
+                    href={mapLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "#0284c7", fontWeight: "bold" }}
+                  >
+                    لوکیشن ({c.lat}, {c.lng})
+                  </a>
+                </div>
+
+                {/* گالری تا ۳ عکس برای هر سالن و کلینیک */}
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${gallery.length}, 1fr)`, gap: "4px", marginTop: "4px" }}>
+                  {gallery.map((photoUrl: string, idx: number) => (
+                    <img
+                      key={`${c.id}-img-${idx}`}
+                      src={photoUrl}
+                      alt={`${c.name} تصویر ${idx + 1}`}
+                      style={{ width: "100%", height: "78px", objectFit: "cover", borderRadius: "8px" }}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* صفحه‌بندی شماره‌دار صفحه ۱، ۲، ۳... در پایین */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "6px",
+            marginTop: "16px",
+            fontSize: "12px",
+          }}
+        >
+          <button
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            style={{ padding: "6px 10px", borderRadius: "8px", border: "1px solid #cbd5e1", cursor: "pointer" }}
+          >
+            قبلی
+          </button>
+
+          {pageNumbers.map((num) => (
             <button
-              key={t}
+              key={`page-${num}`}
               type="button"
-              onClick={() => setTierFilter(t)}
+              onClick={() => setPage(num)}
               style={{
-                padding: "6px 12px",
-                borderRadius: "999px",
-                border: "1px solid #cbd5e1",
-                background: tierFilter === t ? "#0f172a" : "#f8fafc",
-                color: tierFilter === t ? "#ffffff" : "#334155",
-                fontSize: "11px",
+                padding: "6px 11px",
+                borderRadius: "8px",
+                border: "1px solid #db2777",
+                background: safePage === num ? "#db2777" : "#ffffff",
+                color: safePage === num ? "#ffffff" : "#831843",
                 fontWeight: "bold",
                 cursor: "pointer",
               }}
             >
-              {t}
+              صفحه {num}
             </button>
           ))}
-        </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "14px" }}>
-          {filteredEntries.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                border: item?.seoGeo247 ? "2px solid #db2777" : "1px solid #e2e8f0",
-                borderRadius: "16px",
-                padding: "12px",
-                background: item?.seoGeo247 ? "#fff1f2" : "#ffffff",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                gap: "10px",
-              }}
-            >
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px", marginBottom: "6px" }}>
-                  <span style={{ fontSize: "10.5px", fontWeight: "bold", color: "#be185d" }}>
-                    {item.kind} • {item?.tier} • {"★".repeat((item.stars ?? 4))}
-                  </span>
-                  <span style={{ fontSize: "10px", background: "#f1f5f9", color: "#0f172a", padding: "2px 8px", borderRadius: "999px" }}>
-                    SEO {item?.seoScore ?? 0} | GEO {item?.geoScore ?? 0}
-                  </span>
-                </div>
-
-                <div style={{ fontWeight: 800, fontSize: "13.5px", color: "#0f172a" }}>{item.name}</div>
-                <div style={{ fontSize: "11px", color: "#475569", marginTop: "3px" }}>
-                  📍 {item.districtName} — {item.address}
-                </div>
-                <div style={{ fontSize: "11px", color: "#334155", marginTop: "2px" }}>
-                  📞 {item.phone} | 📸 {item.instagram}
-                </div>
-
-                {/* نمونه کار در کنار/درون کارت مرکز */}
-                <div style={{ marginTop: "8px", borderRadius: "12px", overflow: "hidden", border: "1px solid #fbcfe8", background: "#ffffff" }}>
-                  <img
-                    src={item.sampleImage}
-                    alt={item.sampleTitle}
-                    style={{ width: "100%", height: "135px", objectFit: "cover", display: "block" }}
-                  />
-                  <div style={{ padding: "6px 8px", fontSize: "11px", fontWeight: "bold", color: "#831843" }}>
-                    نمونه کار: {item.sampleTitle}
-                  </div>
-                </div>
-
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "4px", marginTop: "8px" }}>
-                  {item.services.map((srv: string) => (
-                    <span
-                      key={srv}
-                      style={{ fontSize: "10px", background: "#fdf2f8", color: "#9d174d", padding: "2px 7px", borderRadius: "8px" }}
-                    >
-                      {srv}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setResCenter(item.name);
-                  setResStatus(`مرکز «${item.name}» برای رزرو انتخاب شد.`);
-                }}
-                style={{
-                  width: "100%",
-                  background: "#db2777",
-                  color: "#ffffff",
-                  border: "none",
-                  borderRadius: "10px",
-                  padding: "7px",
-                  fontSize: "11.5px",
-                  fontWeight: "bold",
-                  cursor: "pointer",
-                }}
-              >
-                رزرو وقت از این مرکز
-              </button>
-            </div>
-          ))}
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            style={{ padding: "6px 10px", borderRadius: "8px", border: "1px solid #cbd5e1", cursor: "pointer" }}
+          >
+            بعدی
+          </button>
         </div>
       </section>
 
-      {/* رزرواسیون مشتری و ثبت ارجاع در دیتابیس */}
-      <section
-        style={{
-          background: "#ffffff",
-          border: "1px solid #e2e8f0",
-          borderRadius: "20px",
-          padding: "16px",
-        }}
-      >
-        <div style={{ fontWeight: 800, fontSize: "14px", color: "#0f172a", marginBottom: "8px" }}>
-          📅 سیستم رزرواسیون مستقیم مشتری
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "8px", marginBottom: "8px" }}>
-          <input
-            type="text"
-            placeholder="نام سالن یا کلینیک"
-            value={resCenter}
-            onChange={(e) => setResCenter(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
-          />
-          <input
-            type="text"
-            placeholder="نام مشتری"
-            value={resCustomer}
-            onChange={(e) => setResCustomer(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
-          />
-          <input
-            type="text"
-            placeholder="شماره تماس مشتری"
-            value={resPhone}
-            onChange={(e) => setResPhone(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
-          />
-          <input
-            type="text"
-            placeholder="خدمت درخواستی"
-            value={resService}
-            onChange={(e) => setResService(e.target.value)}
-            style={{ padding: "8px 10px", borderRadius: "10px", border: "1px solid #cbd5e1", fontSize: "12px" }}
-          />
-        </div>
-        <button
-          type="button"
-          className="btn-pink"
-          style={{ padding: "8px 14px", fontSize: "12px" }}
-          onClick={async () => {
-            const res = await fetch("/api/monetization", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                action: "create_reservation",
-                centerName: resCenter,
-                customerName: resCustomer,
-                customerPhone: resPhone,
-                service: resService,
-              }),
-            });
-            const data = await res.json();
-            if (data && data.ok) {
-              setResStatus("رزرو با موفقیت ثبت شد و به عنوان مشتری ارجاع‌شده در دیتابیس مدیر ذخیره گردید.");
-              setResCustomer("");
-              setResPhone("");
-            } else {
-              setResStatus(data?.error || "نام و شماره تماس مشتری را وارد کنید.");
-            }
-          }}
-        >
-          ثبت رزرو
-        </button>
-        {resStatus && (
-          <div style={{ marginTop: "6px", fontSize: "11.5px", color: "#0f766e", fontWeight: "bold" }}>
-            {resStatus}
-          </div>
-        )}
-      </section>
-
-      {/* پنل قفل‌شده مدیر با امنیت ترکیبی PQC */}
+      {/* بخش سئو/GEO در برابر رقبا و ترندها/هشتگ‌ها */}
       <section
         style={{
           background: "#0f172a",
           color: "#f8fafc",
           borderRadius: "20px",
           padding: "16px",
+          fontSize: "12px",
+          lineHeight: 1.8,
         }}
       >
-        <div style={{ fontWeight: 800, fontSize: "13.5px", color: "#38bdf8", marginBottom: "8px" }}>
-          🔐 دیتابیس قفل‌شده مدیر (امنیت ترکیبی PQC)
+        <div style={{ fontWeight: 900, fontSize: "14px", color: "#38bdf8", marginBottom: "8px" }}>
+          موتور سئو، GEO، رقبا و ترند/هشتگ (تارگت ۱۰۰,۰۰۰ کلمه محتوا و کلیدواژه)
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-          <input
-            type="password"
-            placeholder="کلید مدیر"
-            value={adminKey}
-            onChange={(e) => setAdminKey(e.target.value)}
-            style={{ flex: 1, minWidth: "180px", padding: "8px 10px", borderRadius: "10px", border: "1px solid #475569", background: "#1e293b", color: "#ffffff", fontSize: "12px" }}
-          />
-          <button
-            type="button"
-            className="btn-pink"
-            style={{ padding: "8px 14px", fontSize: "12px" }}
-            onClick={async () => {
-              setAdminError("");
-              const res = await fetch("/api/monetization", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "admin_unlock", passcode: adminKey }),
-              });
-              const data = await res.json();
-              if (data && data.ok) {
-                setAdminReport({
-                  totalReferredCustomers: data.adminStats.totalReferredCustomers,
-                  referralsByCenter: data.adminStats.referralsByCenter,
-                  securityLayer: data.securityLayer,
-                  hash: data.encryptedVault.integrityHash,
-                });
-              } else {
-                setAdminError(data?.error || "کلید نامعتبر است");
-              }
-            }}
-          >
-            بازگشایی دیتابیس مدیر
-          </button>
-        </div>
-        {adminError && <div style={{ color: "#fda4af", fontSize: "11.5px", marginTop: "6px" }}>{adminError}</div>}
-        {adminReport && (
-          <div style={{ marginTop: "10px", background: "#1e293b", padding: "10px", borderRadius: "10px", fontSize: "11.5px" }}>
-            <div>کل مشتریان ارجاع‌شده: <strong>{adminReport.totalReferredCustomers}</strong></div>
-            <div style={{ marginTop: "4px" }}>
-              {Object.entries(adminReport.referralsByCenter).map(([cName, cnt]) => (
-                <div key={cName}>• {cName}: <strong>{cnt}</strong> مشتری</div>
-              ))}
-            </div>
-            <div style={{ fontSize: "10px", color: "#94a3b8", marginTop: "6px", wordBreak: "break-all" }}>
-              {adminReport.securityLayer} | Hash: {adminReport.hash}
-            </div>
-          </div>
-        )}
+        <ul style={{ margin: 0, paddingRight: "18px", display: "flex", flexDirection: "column", gap: "4px" }}>
+          {COMPETITORS_AND_TRENDS.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
       </section>
+
       <TrendDemandDistributedSection placement="geo" />
     </div>
   );

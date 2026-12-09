@@ -94,6 +94,7 @@ export default function TopRagSearchBar() {
 
   return (
     <section
+      id="top-rag-search"
       style={{
         background: "linear-gradient(135deg, #090d16 0%, #172033 100%)",
         color: "#f8fafc",

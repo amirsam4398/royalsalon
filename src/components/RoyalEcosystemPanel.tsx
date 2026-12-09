@@ -272,7 +272,7 @@ export default function RoyalEcosystemPanel() {
       </div>
 
       {/* فرم ثبت مرکز + گالری تا ۳ عکس اختصاصی + اطلاع‌رسانی واتساپ/بله با تلفن هر مرکز */}
-      <form
+      <form id="register-center-form"
         onSubmit={handleRegisterCenter}
         style={{
           background: "#ffffff",
@@ -446,7 +446,7 @@ export default function RoyalEcosystemPanel() {
       <TrendDemandDistributedSection placement="booking" />
 
       {/* بخش رزرو آنلاین کاملاً فعال با تلفن اختصاصی هر مرکز */}
-      <form
+      <form id="direct-booking-form"
         onSubmit={handleCreateBooking}
         style={{
           background: "#ffffff",

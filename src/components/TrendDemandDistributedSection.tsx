@@ -103,6 +103,7 @@ export default function TrendDemandDistributedSection({
 
   return (
     <section
+      id={placement === "top" ? "trend-demand-top" : undefined}
       style={{
         background: "#ffffff",
         border: "1px solid #f472b6",

@@ -22,5 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     ...districtEntries,
+    ...AUTO_TREND_SEED_PAGES.map((t) => ({ url: `https://royalsalon-gray.vercel.app/trends/${encodeURIComponent(t.slug)}`, lastModified: new Date() })),
   ];
 }

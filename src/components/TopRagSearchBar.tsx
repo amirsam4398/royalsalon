@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import type { RagAuditReport } from "@/modules/seo-engine/rag-engine";
+import {
+  generateAutoTrendPage,
+  AUTO_TREND_SEED_PAGES,
+} from "@/modules/seo-engine/auto-content-generator";
 
 const FREE_LIMIT = 3;
 const ADMIN_PHONE = "989366681963";
@@ -39,7 +44,7 @@ export default function TopRagSearchBar() {
     setErrorMsg("");
 
     if (!inputVal.trim()) {
-      setErrorMsg("لطفاً آیدی پیج، نام سالن/کلینیک یا کلیدواژه را وارد کنید.");
+      setErrorMsg("لطفاً آیدی پیج، نام سالن/کلینیک، هشتگ یا کلیدواژه را وارد کنید.");
       return;
     }
 
@@ -88,6 +93,8 @@ export default function TopRagSearchBar() {
     }
   };
 
+  const activeAutoPage = generateAutoTrendPage(inputVal || report?.query || "سالن زیبایی تهران");
+
   const upgradeMsg = encodeURIComponent(
     `سلام، سهمیه ۳ بار آنالیز رایگان موتور اختصاصی رویال فام تمام شد و برای ارتقا به پلن پولی (برای: ${inputVal || "پیج/مرکز"}) راهنمایی می‌خواهم.`
   );
@@ -117,10 +124,10 @@ export default function TopRagSearchBar() {
       >
         <div>
           <div style={{ fontWeight: 900, fontSize: "15.5px", color: "#38bdf8" }}>
-            موتور اختصاصی رویال فام — آنالیز هوشمند سئو، GEO و رقبا (سبک جستجوی گوگل)
+            موتور اختصاصی رویال فام — آنالیز سئو، GEO، رقبا و تولید محتوای خودکار ترند
           </div>
           <div style={{ fontSize: "11.5px", color: "#cbd5e1", marginTop: "2px" }}>
-            ۳ بار آنالیز رایگان واقعی (حتی در حالت ناشناس) + خروجی داشبورد داینامیک و تحلیل رقبا؛ سپس پلن‌های پولی
+            ۳ بار آنالیز رایگان واقعی (حتی در حالت ناشناس) + داشبورد رقبا و ساخت خودکار صفحات و هشتگ‌های ترند
           </div>
         </div>
 
@@ -141,7 +148,7 @@ export default function TopRagSearchBar() {
       <form onSubmit={handleSearchAudit} style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
         <input
           type="text"
-          placeholder="جستجو و آنالیز پیج (@betisaaa_salon)، نام مرکز، منطقه یا خدمت..."
+          placeholder="عبارت، هشتگ یا پیج را بزنید (مثال: کراتین و احیا، لیزر، @betisaaa_salon)..."
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
           style={{
@@ -174,15 +181,34 @@ export default function TopRagSearchBar() {
             ? "در حال آنالیز..."
             : limitReached
               ? "مشاهده پلن‌های پولی"
-              : "جستجو و آنالیز رایگان"}
+              : "آنالیز و تولید محتوای خودکار"}
         </button>
       </form>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center", fontSize: "11px" }}>
+        <span style={{ color: "#94a3b8", fontWeight: "bold" }}>صفحات ترند آماده:</span>
+        {AUTO_TREND_SEED_PAGES.slice(0, 4).map((t) => (
+          <Link
+            key={t.slug}
+            href={`/trends/${encodeURIComponent(t.slug)}`}
+            style={{
+              background: "#1e293b",
+              color: "#7dd3fc",
+              border: "1px solid #334155",
+              borderRadius: "999px",
+              padding: "3px 10px",
+              textDecoration: "none",
+            }}
+          >
+            {t.keyword}
+          </Link>
+        ))}
+      </div>
 
       {errorMsg && (
         <div style={{ fontSize: "12px", color: "#fca5a5", fontWeight: "bold" }}>{errorMsg}</div>
       )}
 
-      {/* داشبورد داینامیک خروجی + تحلیل رقبا */}
       {report && (
         <div
           style={{
@@ -200,20 +226,27 @@ export default function TopRagSearchBar() {
             <div style={{ fontWeight: 900, fontSize: "13.5px", color: "#f472b6" }}>
               داشبورد داینامیک رویال فام برای: {report.normalizedHandle}
             </div>
-            <div style={{ fontSize: "11px", color: "#9ca3af" }}>
-              مراکز هم‌راستای پیدا‌شده: {report.matchedCentersCount} مرکز
-            </div>
+            <Link
+              href={`/trends/${encodeURIComponent(activeAutoPage.slug)}`}
+              style={{
+                background: "#db2777",
+                color: "#ffffff",
+                padding: "5px 11px",
+                borderRadius: "9px",
+                textDecoration: "none",
+                fontSize: "11px",
+                fontWeight: "bold",
+              }}
+            >
+              باز کردن صفحه خودکار SEO/GEO ترند
+            </Link>
           </div>
 
-          {/* نوار شاخص‌های داینامیک */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "8px" }}>
             <div style={{ background: "#1f2937", borderRadius: "12px", padding: "10px", border: "1px solid #374151" }}>
               <div style={{ fontSize: "11px", color: "#9ca3af" }}>شاخص سئو (SEO)</div>
               <div style={{ fontSize: "17px", fontWeight: 900, color: "#34d399", marginTop: "2px" }}>
                 {report.seoScore} / 100
-              </div>
-              <div style={{ height: "5px", background: "#374151", borderRadius: "999px", marginTop: "6px", overflow: "hidden" }}>
-                <div style={{ width: `${report.seoScore}%`, height: "100%", background: "#34d399" }} />
               </div>
             </div>
 
@@ -222,9 +255,6 @@ export default function TopRagSearchBar() {
               <div style={{ fontSize: "17px", fontWeight: 900, color: "#38bdf8", marginTop: "2px" }}>
                 {report.geoScore} / 100
               </div>
-              <div style={{ height: "5px", background: "#374151", borderRadius: "999px", marginTop: "6px", overflow: "hidden" }}>
-                <div style={{ width: `${report.geoScore}%`, height: "100%", background: "#38bdf8" }} />
-              </div>
             </div>
 
             <div style={{ background: "#1f2937", borderRadius: "12px", padding: "10px", border: "1px solid #374151" }}>
@@ -232,55 +262,56 @@ export default function TopRagSearchBar() {
               <div style={{ fontSize: "17px", fontWeight: 900, color: "#fbbf24", marginTop: "2px" }}>
                 {report.demandScore} / 100
               </div>
-              <div style={{ height: "5px", background: "#374151", borderRadius: "999px", marginTop: "6px", overflow: "hidden" }}>
-                <div style={{ width: `${report.demandScore}%`, height: "100%", background: "#fbbf24" }} />
-              </div>
             </div>
           </div>
 
           <div style={{ color: "#e5e7eb", lineHeight: 1.75 }}>{report.aiSummary}</div>
 
-          {/* بخش تحلیل رقبا در داشبورد */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-            <div style={{ fontWeight: 800, color: "#93c5fd", fontSize: "12.5px" }}>
-              تحلیل رقبا در داشبورد (مقایسه SEO، GEO و مزیت رقابتی):
+          <div style={{ background: "#0f172a", border: "1px solid #334155", borderRadius: "14px", padding: "12px", display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div style={{ fontWeight: 800, color: "#34d399", fontSize: "12px" }}>
+              محتوای خودکار تولیدشده (SEO + پاسخ GEO + هشتگ اینستاگرام):
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "8px" }}>
-              {report.competitorsAnalysis.map((comp) => (
-                <div
-                  key={comp.competitorName}
-                  style={{
-                    background: "#1f2937",
-                    border: "1px solid #4b5563",
-                    borderRadius: "12px",
-                    padding: "10px",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "4px",
-                  }}
-                >
-                  <div style={{ fontWeight: 800, color: "#f9fafb", fontSize: "12px" }}>
-                    {comp.competitorName}
-                  </div>
-                  <div style={{ fontSize: "10.5px", color: "#9ca3af" }}>{comp.category}</div>
-                  <div style={{ fontSize: "11px", color: "#6ee7b7", fontWeight: "bold" }}>
-                    SEO: {comp.estimatedSeo} | GEO: {comp.estimatedGeo}
-                  </div>
-                  <div style={{ fontSize: "11px", color: "#e5e7eb", lineHeight: 1.55 }}>
-                    {comp.advantageGap}
-                  </div>
-                </div>
-              ))}
+            <div style={{ fontSize: "11.5px", color: "#f8fafc", fontWeight: "bold" }}>
+              عنوان پیشنهادی: {activeAutoPage.seoTitle}
+            </div>
+            <div style={{ fontSize: "11.5px", color: "#cbd5e1", lineHeight: 1.65 }}>
+              متن آماده GEO: {activeAutoPage.geoDirectAnswer}
+            </div>
+            <div style={{ fontSize: "11px", color: "#f472b6" }}>
+              هشتگ‌های ترند اینستاگرام: {activeAutoPage.hashtags.join(" ")}
             </div>
           </div>
 
-          <div style={{ fontSize: "11px", color: "#cbd5e1" }}>
-            کلیدواژه‌های کلیدی: {report.topKeywords.join(" • ")}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "8px" }}>
+            {report.competitorsAnalysis.map((comp) => (
+              <div
+                key={comp.competitorName}
+                style={{
+                  background: "#1f2937",
+                  border: "1px solid #4b5563",
+                  borderRadius: "12px",
+                  padding: "10px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "4px",
+                }}
+              >
+                <div style={{ fontWeight: 800, color: "#f9fafb", fontSize: "12px" }}>
+                  {comp.competitorName}
+                </div>
+                <div style={{ fontSize: "10.5px", color: "#9ca3af" }}>{comp.category}</div>
+                <div style={{ fontSize: "11px", color: "#6ee7b7", fontWeight: "bold" }}>
+                  SEO: {comp.estimatedSeo} | GEO: {comp.estimatedGeo}
+                </div>
+                <div style={{ fontSize: "11px", color: "#e5e7eb", lineHeight: 1.55 }}>
+                  {comp.advantageGap}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* پلن‌های پولی پس از پایان ۳ بار رایگان */}
       {limitReached && (
         <div
           style={{

@@ -1,204 +1,163 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 
-interface ServicePackageCard {
-  name: string;
-  tag: string;
-  highlight: string;
-}
-
-interface SalonStageLevel {
-  level: 1 | 2 | 3 | 4;
-  id: "keratin" | "makeup" | "color-lights" | "nails";
-  faTitle: string;
-  enSub: string;
+interface BeautySlide {
+  id: "keratin" | "color-lights" | "nails" | "makeup";
+  orderNum: string;
+  faName: string;
+  enCategory: string;
   headlineTop: string;
   headlineMain: string;
-  description: string;
-  ctaLabel: string;
-  behaviorDesc: string;
-  accentHex: string;
-  glowRgb: string;
-  packages: ServicePackageCard[];
-  stats: { label: string; value: string }[];
+  subtext: string;
+  ctaText: string;
+  badge: string;
+  themeBg: string;
+  accent: string;
+  glowRgba: string;
+  packages: { title: string; subtitle: string; tag: string }[];
 }
 
-const ORDERED_LEVELS: SalonStageLevel[] = [
+const SLIDES: BeautySlide[] = [
   {
-    level: 1,
     id: "keratin",
-    faTitle: "کراتین مو",
-    enSub: "KERATIN & SILK",
-    headlineTop: "STAGE 01 • KERATIN THERAPY",
-    headlineMain: "SILK & RESTORE.",
-    description:
-      "احیای عمقی فیبر مو، رفع وز و ایجاد درخشش آینه‌ای؛ بهینه‌سازی کلمات کلیدی کراتین و پروتئین در گوگل و هوش مصنوعی برای جذب مشتریان واقعی در محله شما.",
-    ctaLabel: "ورود به پایش و ثبت سالن کراتین",
-    behaviorDesc: "موج طلایی روان و هاله درخشش نرمی مو با حرکت شناور",
-    accentHex: "#f59e0b",
-    glowRgb: "245, 158, 11",
+    orderNum: "01",
+    faName: "کراتین و احیای مو",
+    enCategory: "KERATIN & SILK",
+    headlineTop: "01 • KERATIN THERAPY",
+    headlineMain: "THE SILK GLOW.",
+    subtext:
+      "احیای عمقی فیبر مو، نرمی آینه‌ای و رفع وز با ارائه تخصصی کراتین و پروتئین؛ همراه با بهینه‌سازی سئو و GEO برای دیده‌شدن در جستجوی گوگل و هوش مصنوعی.",
+    ctaText: "شروع پایش و ثبت سالن کراتین",
+    badge: "مرحله ۱ • احیا و صافی مو",
+    themeBg:
+      "radial-gradient(circle at 65% 28%, rgba(245, 158, 11, 0.24) 0%, rgba(28, 18, 12, 0.96) 52%, #090706 100%)",
+    accent: "#fbbf24",
+    glowRgba: "251, 191, 36",
     packages: [
-      { name: "پکیج احیای آینه‌ای", tag: "محبوب محلی", highlight: "تمرکز بر قبل/بعد واقعی" },
-      { name: "پکیج سئو کراتین GEO", tag: "جستجوی محلی", highlight: "صدرنشینی در محله هدف" },
-      { name: "پکیج VIP سالن مو", tag: "مشتری‌یار", highlight: "جذب متقاضی آماده‌رزرو" },
-    ],
-    stats: [
-      { label: "احیا و نرمی", value: "۹۴٪" },
-      { label: "تقاضای محلی", value: "بسیار بالا" },
-      { label: "قلاب اصلی", value: "مقایسه قبل/بعد" },
+      { title: "پکیج کراتین آینه‌ای", subtitle: "نمونه‌کار قبل/بعد واقعی", tag: "محبوب محلی" },
+      { title: "پکیج GEO کراتین", subtitle: "جستجوی محله و هوش مصنوعی", tag: "سئو محلی" },
+      { title: "پکیج مشتری‌یار مو", subtitle: "جذب متقاضی آماده‌رزرو", tag: "مشتری‌یار" },
     ],
   },
   {
-    level: 2,
-    id: "makeup",
-    faTitle: "میکاپ",
-    enSub: "ROYAL MAKEUP",
-    headlineTop: "STAGE 02 • BRIDAL & GLAM",
-    headlineMain: "LUXURY FINISH.",
-    description:
-      "نمایش حرفه‌ای میکاپ و گریم با ماندگاری بالا و اعتمادسازی ویژه برای مراسم و مشتریان VIP؛ همراه با بسته‌بندی معرفی تخصصی و مسیر رزرو مستقیم.",
-    ctaLabel: "فعال‌سازی مسیر جذب مشتری میکاپ",
-    behaviorDesc: "نورپردازی سینمایی گرم و ذرات درخشان متناسب با جلوه میکاپ",
-    accentHex: "#fbbf24",
-    glowRgb: "251, 191, 36",
-    packages: [
-      { name: "پکیج ویترین عروس و VIP", tag: "ارزش بالا", highlight: "اعتمادسازی بصری حرفه‌ای" },
-      { name: "پکیج قلاب و هوک ریلز", tag: "وایرال‌محور", highlight: "نگهداری ۳ ثانیه اول" },
-      { name: "پکیج CIP اختصاصی", tag: "پایش ۲۴/۷", highlight: "اولویت ویژه منطقه" },
-    ],
-    stats: [
-      { label: "ارزش رزرو", value: "VIP / CIP" },
-      { label: "اعتماد بصری", value: "۹۵٪" },
-      { label: "مسیر تبدیل", value: "رزرو مستقیم" },
-    ],
-  },
-  {
-    level: 3,
     id: "color-lights",
-    faTitle: "رنگ و لایت",
-    enSub: "COLOR & BALAYAGE",
-    headlineTop: "STAGE 03 • COLOR & LIGHTS",
+    orderNum: "02",
+    faName: "رنگ و لایت",
+    enCategory: "COLOR & BALAYAGE",
+    headlineTop: "02 • COLOR & LIGHTS",
     headlineMain: "RICH TONES.",
-    description:
-      "نمایش چشم‌نواز ترکیب رنگ، لایت، بالیاژ و سلامت مو پس از دکلره؛ طراحی بسته‌بندی نمونه‌کار و کلمات کلیدی رنگ و لایت برای جذب مخاطب جستجوگر.",
-    ctaLabel: "بهینه‌سازی سئو رنگ و لایت",
-    behaviorDesc: "تغییر طیف نور و حرکت عمقی شیشه سرم رنگ برای نمایش هارمونی",
-    accentHex: "#fb923c",
-    glowRgb: "251, 146, 60",
+    subtext:
+      "نمایش چشم‌نواز ترکیب رنگ، بالیاژ، لایت و حفظ سلامت مو؛ جذب مراجعه‌کنندگانی که به دنبال نمونه‌کار حرفه‌ای و مشاوره دقیق هستند.",
+    ctaText: "بهینه‌سازی صفحه رنگ و لایت",
+    badge: "مرحله ۲ • رنگ و لایت تخصصی",
+    themeBg:
+      "radial-gradient(circle at 65% 28%, rgba(234, 88, 12, 0.26) 0%, rgba(30, 16, 11, 0.96) 52%, #090706 100%)",
+    accent: "#fb923c",
+    glowRgba: "251, 146, 60",
     packages: [
-      { name: "پکیج لایت و بالیاژ مدرن", tag: "نمونه‌کار محور", highlight: "نمایش شفاف تنالیته" },
-      { name: "پکیج سئو و GEO رنگ مو", tag: "رتبه‌سازی", highlight: "هم‌راستایی با جستجو" },
-      { name: "پکیج کلیک هوشمند CPC", tag: "هدفمند", highlight: "ورودی کلیک واقعی" },
+      { title: "پکیج لایت و بالیاژ", subtitle: "نمایش شفاف تنالیته و نور", tag: "نمونه‌کار" },
+      { title: "پکیج قلاب و هوک ریلز", subtitle: "افزایش نگهداری ۳ ثانیه اول", tag: "محتوا" },
+      { title: "پکیج کلیک هوشمند CPC", subtitle: "ورودی کلیک هدفمند", tag: "CPC" },
     ],
-    stats: [
-      { label: "جذابیت بصری", value: "۹۶٪" },
-      { label: "نرخ ذخیره پست", value: "+۳۲٪" },
-      { label: "نوع جذب", value: "مشاوره تخصصی" },
+    },
+  {
+    id: "nails",
+    orderNum: "03",
+    faName: "ناخن",
+    enCategory: "NAIL ARTISTRY",
+    headlineTop: "03 • NAIL CRAFT",
+    headlineMain: "SHARP DETAIL.",
+    subtext:
+      "تمرکز بر ظرافت مانیکور، استحکام کاشت و رزرو سریع؛ ایده‌آل برای تکرار مراجعه دوره‌ای مشتریان در محدوده سالن با سئو مکانی و مشتری‌یار.",
+    ctaText: "فعال‌سازی جذب مشتری ناخن",
+    badge: "مرحله ۳ • کاشت و طراحی ناخن",
+    themeBg:
+      "radial-gradient(circle at 65% 28%, rgba(250, 204, 21, 0.22) 0%, rgba(24, 20, 15, 0.96) 52%, #090706 100%)",
+    accent: "#facc15",
+    glowRgba: "250, 204, 21",
+    packages: [
+      { title: "پکیج کاشت و ژلیش محلی", subtitle: "رزرو سریع نوبت‌های دوره‌ای", tag: "تکرار بالا" },
+      { title: "پکیج مشتری‌یار محله", subtitle: "جذب مخاطب اطراف سالن", tag: "نزدیک من" },
+      { title: "پکیج اشتراک ۳ یا ۱۲ ماهه", subtitle: "رشد پایدار و اقتصادی", tag: "اشتراک" },
     ],
   },
   {
-    level: 4,
-    id: "nails",
-    faTitle: "ناخن",
-    enSub: "NAIL ARTISTRY",
-    headlineTop: "STAGE 04 • NAIL CRAFT",
-    headlineMain: "SHARP DETAIL.",
-    description:
-      "تمرکز بر ظرافت مانیکور، استحکام کاشت و طراحی‌های منظم؛ بسته‌بندی ویژه رزرو سریع و تکرار مراجعه دوره‌ای مشتریان در محدوده سالن.",
-    ctaLabel: "شروع جذب سریع مشتری ناخن",
-    behaviorDesc: "حرکت دقیق و منظم حلقه‌های طلایی با تمرکز بر ظرافت جزئیات",
-    accentHex: "#facc15",
-    glowRgb: "250, 204, 21",
+    id: "makeup",
+    orderNum: "04",
+    faName: "میکاپ",
+    enCategory: "ROYAL MAKEUP",
+    headlineTop: "04 • BRIDAL & GLAM",
+    headlineMain: "THE ROYAL FINISH.",
+    subtext:
+      "جلوه لوکس میکاپ و گریم با ماندگاری بالا و اعتمادسازی ویژه برای مراسم و مشتریان VIP؛ همراه با اولویت نمایش در پلن‌های حرفه‌ای و CIP.",
+    ctaText: "مشاهده پلن‌های VIP / CIP میکاپ",
+    badge: "مرحله ۴ • میکاپ و گریم VIP",
+    themeBg:
+      "radial-gradient(circle at 65% 28%, rgba(217, 119, 6, 0.28) 0%, rgba(26, 15, 12, 0.96) 52%, #090706 100%)",
+    accent: "#f59e0b",
+    glowRgba: "245, 158, 11",
     packages: [
-      { name: "پکیج کاشت و ژلیش محلی", tag: "تکرار بالا", highlight: "رزرو نوبت‌های دوره‌ای" },
-      { name: "پکیج مشتری‌یار محله", tag: "نزدیک من", highlight: "جذب ساکنین اطراف" },
-      { name: "پکیج اشتراک ۳ یا ۱۲ ماهه", tag: "به‌صرفه", highlight: "رشد پایدار سالانه" },
-    ],
-    stats: [
-      { label: "تکرار مراجعه", value: "بسیار بالا" },
-      { label: "سرعت رزرو", value: "فوری" },
-      { label: "مزیت محلی", value: "نزدیک من" },
+      { title: "پکیج ویترین عروس و VIP", subtitle: "اعتمادسازی بصری ممتاز", tag: "VIP" },
+      { title: "پکیج پایش ۲۴/۷ CIP", subtitle: "اولویت ویژه در منطقه", tag: "CIP" },
+      { title: "پکیج سناریوی جذب رزرو", subtitle: "تبدیل بازدید به رزرو قطعی", tag: "تبدیل" },
     ],
   },
 ];
 
 export default function RoyalCinematicHero() {
-  const [activeIdx, setActiveIdx] = useState<number>(0);
-  const [autoCycle, setAutoCycle] = useState<boolean>(true);
+  const [index, setIndex] = useState<number>(0);
   const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const wheelLock = useRef<number>(0);
+  const [autoPlay, setAutoPlay] = useState<boolean>(true);
 
-  const current = ORDERED_LEVELS[activeIdx];
+  const active = SLIDES[index];
 
   useEffect(() => {
-    if (!autoCycle) return;
-    const t = setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % ORDERED_LEVELS.length);
-    }, 6500);
-    return () => clearInterval(t);
-  }, [autoCycle]);
+    if (!autoPlay) return;
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % SLIDES.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [autoPlay]);
 
-  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    setTilt({ x: nx * 14, y: ny * -14 });
+  function handleMove(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
+    const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
+    setTilt({ x: nx * 12, y: ny * -12 });
   }
 
-  function onWheel(e: React.WheelEvent<HTMLDivElement>) {
-    const now = Date.now();
-    if (now - wheelLock.current < 500 || Math.abs(e.deltaY) < 25) return;
-    wheelLock.current = now;
-    setAutoCycle(false);
-    setActiveIdx((prev) =>
-      e.deltaY > 0
-        ? (prev + 1) % ORDERED_LEVELS.length
-        : (prev - 1 + ORDERED_LEVELS.length) % ORDERED_LEVELS.length
-    );
-  }
-
-  function jumpToDashboard() {
-    const el = document.getElementById("royal-suite-anchor");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+  function scrollToWorkspace() {
+    const target = document.getElementById("royal-suite-anchor");
+    if (target) target.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
-    <div
+    <section
       dir="rtl"
-      onPointerMove={onPointerMove}
+      onPointerMove={handleMove}
       onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-      onWheel={onWheel}
-      onMouseEnter={() => setAutoCycle(false)}
+      onMouseEnter={() => setAutoPlay(false)}
       style={{
-        background:
-          "radial-gradient(circle at 50% 20%, rgba(217, 119, 6, 0.24) 0%, rgba(20, 14, 10, 0.96) 52%, #080605 100%)",
+        background: active.themeBg,
         color: "#f5f5f4",
         borderBottom: "1px solid rgba(251, 191, 36, 0.25)",
+        padding: "20px 16px 28px",
         position: "relative",
         overflow: "hidden",
-        padding: "20px 16px 28px",
-        fontFamily: "inherit",
       }}
     >
       <style>{`
-        @keyframes royalFloat {
+        @keyframes floatHero {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-9px); }
+          50% { transform: translateY(-8px); }
         }
-        @keyframes royalPulseRing {
-          0%, 100% { opacity: 0.55; transform: scale(1); }
-          50% { opacity: 0.95; transform: scale(1.03); }
-        }
-        .royal-float-box {
-          animation: royalFloat 4.2s ease-in-out infinite;
-        }
-        .royal-pulse-ring {
-          animation: royalPulseRing 3.6s ease-in-out infinite;
+        .hero-float {
+          animation: floatHero 4s ease-in-out infinite;
         }
       `}</style>
 
-      <div style={{ maxWidth: "1200px", margin: "0 auto", position: "relative", zIndex: 2 }}>
+      <div style={{ maxWidth: "1180px", margin: "0 auto" }}>
         {/* Top Bar */}
         <div
           style={{
@@ -212,18 +171,18 @@ export default function RoyalCinematicHero() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <span style={{ fontWeight: 900, fontSize: "15px", color: "#fcd34d" }}>
+            <span style={{ fontWeight: 900, fontSize: "15px", color: "#fde68a" }}>
               ROYAL SALON • رویالموتورز
             </span>
             <span style={{ fontSize: "12px", color: "#d6d3d1" }}>
-              ترتیب ۴ سطح: کراتین مو ← میکاپ ← رنگ و لایت ← ناخن
+              پلتفرم جامع زیبایی، سئو/GEO و جذب مشتری ۲۴/۷
             </span>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             <button
               type="button"
-              onClick={() => setAutoCycle((v) => !v)}
+              onClick={() => setAutoPlay((v) => !v)}
               style={{
                 padding: "7px 14px",
                 borderRadius: "999px",
@@ -234,11 +193,11 @@ export default function RoyalCinematicHero() {
                 cursor: "pointer",
               }}
             >
-              {autoCycle ? "توقف حرکت خودکار" : "پخش خودکار ۴ سطح"}
+              {autoPlay ? "توقف حرکت خودکار" : "پخش خودکار"}
             </button>
             <button
               type="button"
-              onClick={jumpToDashboard}
+              onClick={scrollToWorkspace}
               style={{
                 padding: "7px 16px",
                 borderRadius: "999px",
@@ -255,76 +214,7 @@ export default function RoyalCinematicHero() {
           </div>
         </div>
 
-        {/* Step Bar (1. Keratin -> 2. Makeup -> 3. Color & Lights -> 4. Nails) */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
-            gap: "8px",
-            marginTop: "14px",
-          }}
-        >
-          {ORDERED_LEVELS.map((lvl, idx) => {
-            const isSelected = idx === activeIdx;
-            return (
-              <button
-                key={lvl.id}
-                type="button"
-                onClick={() => {
-                  setAutoCycle(false);
-                  setActiveIdx(idx);
-                }}
-                style={{
-                  textAlign: "right",
-                  padding: "10px 12px",
-                  borderRadius: "14px",
-                  cursor: "pointer",
-                  border: isSelected
-                    ? `1.5px solid ${current.accentHex}`
-                    : "1px solid rgba(255,255,255,0.1)",
-                  background: isSelected
-                    ? `rgba(${current.glowRgb}, 0.22)`
-                    : "rgba(255,255,255,0.03)",
-                  color: "#ffffff",
-                  transition: "all 0.25s ease",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span
-                    style={{
-                      fontWeight: 900,
-                      fontSize: "13px",
-                      color: isSelected ? "#fde68a" : "#e7e5e4",
-                    }}
-                  >
-                    {lvl.level}. {lvl.faTitle}
-                  </span>
-                  <span style={{ fontSize: "11px", color: "#a8a29e" }}>سطح ۰{lvl.level}</span>
-                </div>
-                <div
-                  style={{
-                    marginTop: "6px",
-                    height: "4px",
-                    borderRadius: "999px",
-                    background: "rgba(255,255,255,0.12)",
-                    overflow: "hidden",
-                  }}
-                >
-                  <div
-                    style={{
-                      height: "100%",
-                      width: idx <= activeIdx ? "100%" : "0%",
-                      background: lvl.accentHex,
-                      transition: "width 0.35s ease",
-                    }}
-                  />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Main Stage Content */}
+        {/* Main Editorial Stage */}
         <div
           style={{
             display: "grid",
@@ -334,100 +224,72 @@ export default function RoyalCinematicHero() {
             marginTop: "24px",
           }}
         >
-          {/* Text & Stats */}
           <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
               <span
                 style={{
                   padding: "4px 12px",
                   borderRadius: "999px",
-                  background: `rgba(${current.glowRgb}, 0.18)`,
-                  border: `1px solid rgba(${current.glowRgb}, 0.45)`,
+                  background: `rgba(${active.glowRgba}, 0.18)`,
+                  border: `1px solid rgba(${active.glowRgba}, 0.45)`,
                   color: "#fde68a",
                   fontSize: "12px",
                   fontWeight: 800,
                 }}
               >
-                سطح {current.level} از ۴ • {current.faTitle}
+                {active.badge}
               </span>
-              <span dir="ltr" style={{ fontSize: "11px", color: "#d6d3d1", letterSpacing: "0.06em" }}>
-                {current.headlineTop}
+              <span dir="ltr" style={{ fontSize: "11px", color: "#d6d3d1" }}>
+                {active.headlineTop}
               </span>
             </div>
 
             <div dir="ltr" style={{ textAlign: "left" }}>
               <div
                 style={{
-                  fontSize: "clamp(30px, 5vw, 52px)",
+                  fontSize: "clamp(32px, 5.2vw, 54px)",
                   fontWeight: 900,
                   lineHeight: 1.05,
                   color: "#fef3c7",
-                  textShadow: `0 8px 28px rgba(${current.glowRgb}, 0.35)`,
+                  textShadow: `0 8px 28px rgba(${active.glowRgba}, 0.35)`,
                 }}
               >
-                {current.headlineMain}
+                {active.headlineMain}
               </div>
             </div>
 
-            <h1 style={{ margin: 0, fontSize: "clamp(19px, 3vw, 28px)", fontWeight: 900, color: "#fde68a" }}>
-              تخصص در {current.faTitle} برای دیده‌شدن در گوگل، هوش مصنوعی و جذب مشتری واقعی
+            <h1 style={{ margin: 0, fontSize: "clamp(20px, 3vw, 28px)", fontWeight: 900, color: "#fde68a" }}>
+              {active.faName} — جذب مشتری واقعی و صدرنشینی در گوگل و هوش مصنوعی
             </h1>
 
             <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.8, color: "#e7e5e4" }}>
-              {current.description}
+              {active.subtext}
             </p>
 
-            {/* 3 Metrics Row */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gap: "10px",
-                marginTop: "4px",
-              }}
-            >
-              {current.stats.map((st, i) => (
-                <div
-                  key={i}
-                  style={{
-                    padding: "10px 12px",
-                    borderRadius: "14px",
-                    background: "rgba(0,0,0,0.45)",
-                    border: "1px solid rgba(255,255,255,0.12)",
-                  }}
-                >
-                  <div style={{ fontSize: "11px", color: "#a8a29e" }}>{st.label}</div>
-                  <div style={{ fontSize: "15px", fontWeight: 900, color: "#fcd34d", marginTop: "3px" }}>
-                    {st.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Action & Arrows */}
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginTop: "6px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginTop: "4px" }}>
               <button
                 type="button"
-                onClick={jumpToDashboard}
+                onClick={scrollToWorkspace}
                 style={{
                   padding: "11px 20px",
                   borderRadius: "12px",
-                  border: `1px solid ${current.accentHex}`,
-                  background: `rgba(${current.glowRgb}, 0.22)`,
+                  border: `1px solid ${active.accent}`,
+                  background: `rgba(${active.glowRgba}, 0.22)`,
                   color: "#fef3c7",
                   fontWeight: 900,
                   fontSize: "13px",
                   cursor: "pointer",
                 }}
               >
-                {current.ctaLabel} ←
+                {active.ctaText} ←
               </button>
 
               <button
                 type="button"
+                aria-label="قبلی"
                 onClick={() => {
-                  setAutoCycle(false);
-                  setActiveIdx((prev) => (prev - 1 + ORDERED_LEVELS.length) % ORDERED_LEVELS.length);
+                  setAutoPlay(false);
+                  setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length);
                 }}
                 style={{
                   padding: "10px 14px",
@@ -439,14 +301,15 @@ export default function RoyalCinematicHero() {
                   cursor: "pointer",
                 }}
               >
-                مرحله قبل
+                ‹ قبلی
               </button>
 
               <button
                 type="button"
+                aria-label="بعدی"
                 onClick={() => {
-                  setAutoCycle(false);
-                  setActiveIdx((prev) => (prev + 1) % ORDERED_LEVELS.length);
+                  setAutoPlay(false);
+                  setIndex((prev) => (prev + 1) % SLIDES.length);
                 }}
                 style={{
                   padding: "10px 14px",
@@ -458,158 +321,157 @@ export default function RoyalCinematicHero() {
                   cursor: "pointer",
                 }}
               >
-                مرحله بعد
+                بعدی ›
               </button>
             </div>
           </div>
 
-          {/* Interactive Luxury Bottle / Stage Visual (inspired by the video) */}
-          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "8px 0" }}>
+          {/* Centerpiece Luxury Bottle / Spotlight */}
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
             <div
-              className="royal-float-box"
+              className="hero-float"
               style={{
                 transform: `perspective(900px) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
                 transition: "transform 0.2s ease-out",
-                width: "290px",
+                width: "285px",
                 maxWidth: "100%",
                 borderRadius: "24px",
-                padding: "22px",
+                padding: "20px",
                 background:
                   "linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(28,19,12,0.88) 55%, rgba(10,8,6,0.96) 100%)",
-                border: `1px solid rgba(${current.glowRgb}, 0.45)`,
-                boxShadow: `0 20px 55px rgba(${current.glowRgb}, 0.22)`,
+                border: `1px solid rgba(${active.glowRgba}, 0.45)`,
+                boxShadow: `0 20px 50px rgba(${active.glowRgba}, 0.22)`,
                 textAlign: "center",
               }}
             >
-              <svg viewBox="0 0 240 220" style={{ width: "100%", height: "190px", display: "block", margin: "0 auto" }}>
+              <svg viewBox="0 0 240 200" style={{ width: "100%", height: "170px", display: "block", margin: "0 auto" }}>
                 <defs>
-                  <linearGradient id="goldWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <linearGradient id="stageArc" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#fef08a" stopOpacity="0.95" />
-                    <stop offset="55%" stopColor={current.accentHex} stopOpacity="0.85" />
+                    <stop offset="60%" stopColor={active.accent} stopOpacity="0.85" />
                     <stop offset="100%" stopColor="#9a3412" stopOpacity="0.15" />
                   </linearGradient>
-                  <linearGradient id="flaconBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <linearGradient id="stageGlass" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.45" />
-                    <stop offset="50%" stopColor="#d97706" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#271509" stopOpacity="0.9" />
+                    <stop offset="55%" stopColor="#d97706" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#271509" stopOpacity="0.92" />
                   </linearGradient>
                 </defs>
-
-                {/* Swirling golden arc */}
-                <ellipse
-                  className="royal-pulse-ring"
-                  cx="120"
-                  cy="132"
-                  rx="96"
-                  ry="32"
-                  fill="none"
-                  stroke="url(#goldWaveGrad)"
-                  strokeWidth="4.5"
-                />
-
-                {/* Luxury bottle silhouette */}
-                <rect x="103" y="18" width="34" height="20" rx="5" fill="#fbbf24" />
-                <rect x="108" y="38" width="24" height="10" rx="2" fill="#92400e" />
+                <ellipse cx="120" cy="124" rx="92" ry="28" fill="none" stroke="url(#stageArc)" strokeWidth="4" />
+                <rect x="104" y="16" width="32" height="18" rx="5" fill="#fbbf24" />
+                <rect x="109" y="34" width="22" height="9" rx="2" fill="#92400e" />
                 <rect
-                  x="78"
-                  y="48"
-                  width="84"
-                  height="118"
-                  rx="20"
-                  fill="url(#flaconBodyGrad)"
+                  x="80"
+                  y="43"
+                  width="80"
+                  height="112"
+                  rx="18"
+                  fill="url(#stageGlass)"
                   stroke="#fcd34d"
                   strokeWidth="1.8"
                 />
-                <circle cx="120" cy="108" r="24" fill="rgba(12,10,9,0.75)" stroke="#fbbf24" strokeWidth="1.4" />
-                <text x="120" y="105" textAnchor="middle" fill="#fde68a" fontSize="9" fontWeight="bold">
-                  0{current.level}
+                <circle cx="120" cy="100" r="22" fill="rgba(12,10,9,0.75)" stroke="#fbbf24" strokeWidth="1.4" />
+                <text x="120" y="97" textAnchor="middle" fill="#fde68a" fontSize="9" fontWeight="bold">
+                  {active.orderNum}
                 </text>
-                <text x="120" y="118" textAnchor="middle" fill="#fbbf24" fontSize="8" fontWeight="bold">
-                  {current.enSub.split(" ")[0]}
+                <text x="120" y="110" textAnchor="middle" fill="#fbbf24" fontSize="7.5" fontWeight="bold">
+                  ROYAL
                 </text>
               </svg>
-
-              <div style={{ fontWeight: 900, fontSize: "16px", color: "#fde68a", marginTop: "6px" }}>
-                {current.faTitle}
-              </div>
-              <div style={{ fontSize: "12px", color: "#d6d3d1", marginTop: "6px", lineHeight: 1.6 }}>
-                {current.behaviorDesc}
-              </div>
+              <div style={{ fontWeight: 900, fontSize: "15px", color: "#fde68a" }}>{active.faName}</div>
+              <div style={{ fontSize: "11px", color: "#d6d3d1", marginTop: "4px" }}>{active.enCategory}</div>
             </div>
           </div>
         </div>
 
-        {/* Attractive Packages Box for the Active Level */}
+        {/* Packages Strip */}
         <div
           style={{
-            marginTop: "22px",
-            padding: "16px",
-            borderRadius: "20px",
-            background: "rgba(0, 0, 0, 0.42)",
-            border: "1px solid rgba(251, 191, 36, 0.25)",
+            marginTop: "20px",
+            padding: "14px",
+            borderRadius: "18px",
+            background: "rgba(0,0,0,0.45)",
+            border: "1px solid rgba(251, 191, 36, 0.22)",
           }}
         >
           <div
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "8px",
-              marginBottom: "12px",
-            }}
-          >
-            <span style={{ fontWeight: 900, fontSize: "14px", color: "#fde68a" }}>
-              بسته‌بندی‌های پیشنهادی سطح {current.level} ({current.faTitle})
-            </span>
-            <span style={{ fontSize: "11px", color: "#a8a29e" }}>
-              قابل ترکیب با اشتراک ۱، ۳ و ۱۲ ماهه، VIP / CIP و مشتری‌یار
-            </span>
-          </div>
-
-          <div
-            style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-              gap: "12px",
+              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: "10px",
             }}
           >
-            {current.packages.map((pkg, idx) => (
+            {active.packages.map((p, i) => (
               <div
-                key={idx}
-                onClick={jumpToDashboard}
+                key={i}
+                onClick={scrollToWorkspace}
                 style={{
                   cursor: "pointer",
-                  padding: "14px",
-                  borderRadius: "16px",
-                  background: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(0,0,0,0.65))",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "6px",
+                  padding: "12px",
+                  borderRadius: "14px",
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.1)",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
-                  <span style={{ fontWeight: 800, fontSize: "13px", color: "#ffffff" }}>{pkg.name}</span>
+                  <span style={{ fontWeight: 800, fontSize: "13px", color: "#fff" }}>{p.title}</span>
                   <span
                     style={{
                       fontSize: "10px",
                       fontWeight: 800,
                       padding: "2px 8px",
                       borderRadius: "999px",
-                      background: `rgba(${current.glowRgb}, 0.2)`,
+                      background: `rgba(${active.glowRgba}, 0.2)`,
                       color: "#fde68a",
                     }}
                   >
-                    {pkg.tag}
+                    {p.tag}
                   </span>
                 </div>
-                <div style={{ fontSize: "12px", color: "#d6d3d1" }}>{pkg.highlight}</div>
+                <div style={{ fontSize: "11px", color: "#d6d3d1", marginTop: "4px" }}>{p.subtitle}</div>
               </div>
             ))}
           </div>
         </div>
+
+        {/* Bottom 4 Preview Selector Cards (like video bottom thumbnails) */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+            gap: "10px",
+            marginTop: "14px",
+          }}
+        >
+          {SLIDES.map((s, idx) => {
+            const selected = idx === index;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => {
+                  setAutoPlay(false);
+                  setIndex(idx);
+                }}
+                style={{
+                  textAlign: "right",
+                  padding: "10px 12px",
+                  borderRadius: "14px",
+                  cursor: "pointer",
+                  border: selected ? `1.5px solid ${active.accent}` : "1px solid rgba(255,255,255,0.12)",
+                  background: selected ? `rgba(${active.glowRgba}, 0.22)` : "rgba(0,0,0,0.5)",
+                  color: "#fff",
+                }}
+              >
+                <div style={{ fontSize: "12px", fontWeight: 900, color: selected ? "#fde68a" : "#e7e5e4" }}>
+                  {s.orderNum} • {s.faName}
+                </div>
+                <div style={{ fontSize: "10px", color: "#a8a29e", marginTop: "2px" }}>{s.enCategory}</div>
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

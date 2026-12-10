@@ -269,6 +269,7 @@ export default function Royal24x7AndCheckoutSuite() {
 
   return (
     <section
+      id="royal-suite-anchor"
       dir="rtl"
       className="w-full max-w-6xl mx-auto my-8 px-3 sm:px-6 text-neutral-100"
     >

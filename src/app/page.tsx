@@ -1,3 +1,4 @@
+import RoyalCinematicHero from "@/components/RoyalCinematicHero";
 import React from "react";
 import TopRagSearchBar from "@/components/TopRagSearchBar";
 import RoyalEcosystemPanel from "@/components/RoyalEcosystemPanel";
@@ -16,6 +17,7 @@ export default function HomePage() {
         gap: "16px",
       }}
     >
+      <RoyalCinematicHero />
       <TopRagSearchBar />
       <RoyalEcosystemPanel />
     </main>

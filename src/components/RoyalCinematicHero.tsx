@@ -2,370 +2,614 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-export interface SalonCinematicLevel {
-  levelNumber: 1 | 2 | 3 | 4;
-  id: "keratin" | "color" | "nails" | "makeup";
-  persianTitle: string;
-  englishHeadlineTop: string;
-  englishHeadlineBottom: string;
-  badge: string;
-  description: string;
-  ctaText: string;
-  realisticBehaviorLabel: string;
-  metrics: {
-    label: string;
-    value: string;
-  }[];
-  gradientOverlay: string;
-  ringAccent: string;
+interface ServicePackageCard {
+  name: string;
+  tag: string;
+  highlight: string;
 }
 
-const FOUR_LEVELS: SalonCinematicLevel[] = [
+interface SalonStageLevel {
+  level: 1 | 2 | 3 | 4;
+  id: "keratin" | "makeup" | "color-lights" | "nails";
+  faTitle: string;
+  enSub: string;
+  headlineTop: string;
+  headlineMain: string;
+  description: string;
+  ctaLabel: string;
+  behaviorDesc: string;
+  accentHex: string;
+  glowRgb: string;
+  packages: ServicePackageCard[];
+  stats: { label: string; value: string }[];
+}
+
+const ORDERED_LEVELS: SalonStageLevel[] = [
   {
-    levelNumber: 1,
+    level: 1,
     id: "keratin",
-    persianTitle: "کراتین مو",
-    englishHeadlineTop: "LEVEL 01 • KERATIN",
-    englishHeadlineBottom: "SILK & REPAIR.",
-    badge: "سطح ۱ از ۴ • احیا و صافی ماندگار مو",
+    faTitle: "کراتین مو",
+    enSub: "KERATIN & SILK",
+    headlineTop: "STAGE 01 • KERATIN THERAPY",
+    headlineMain: "SILK & RESTORE.",
     description:
-      "احیای عمقی تارهای آسیب‌دیده، کاهش وز و ایجاد درخشش آینه‌ای؛ همراه با بهینه‌سازی کلمات کلیدی کراتین و احیای مو در جستجوی محلی و هوش مصنوعی.",
-    ctaText: "شروع پایش و ثبت سالن کراتین ←",
-    realisticBehaviorLabel: "شبیه‌سازی درخشش و نرمی ساقه مو با حرکت حرکتی صحنه",
-    metrics: [
+      "احیای عمقی فیبر مو، رفع وز و ایجاد درخشش آینه‌ای؛ بهینه‌سازی کلمات کلیدی کراتین و پروتئین در گوگل و هوش مصنوعی برای جذب مشتریان واقعی در محله شما.",
+    ctaLabel: "ورود به پایش و ثبت سالن کراتین",
+    behaviorDesc: "موج طلایی روان و هاله درخشش نرمی مو با حرکت شناور",
+    accentHex: "#f59e0b",
+    glowRgb: "245, 158, 11",
+    packages: [
+      { name: "پکیج احیای آینه‌ای", tag: "محبوب محلی", highlight: "تمرکز بر قبل/بعد واقعی" },
+      { name: "پکیج سئو کراتین GEO", tag: "جستجوی محلی", highlight: "صدرنشینی در محله هدف" },
+      { name: "پکیج VIP سالن مو", tag: "مشتری‌یار", highlight: "جذب متقاضی آماده‌رزرو" },
+    ],
+    stats: [
       { label: "احیا و نرمی", value: "۹۴٪" },
       { label: "تقاضای محلی", value: "بسیار بالا" },
-      { label: "قلاب پیشنهادی", value: "قبل/بعد واقعی" },
+      { label: "قلاب اصلی", value: "مقایسه قبل/بعد" },
     ],
-    gradientOverlay: "from-amber-600/30 via-orange-950/50 to-[#090706]",
-    ringAccent: "#fbbf24",
   },
   {
-    levelNumber: 2,
-    id: "color",
-    persianTitle: "رنگ مو",
-    englishHeadlineTop: "LEVEL 02 • COLOR",
-    englishHeadlineBottom: "RICH TONES.",
-    badge: "سطح ۲ از ۴ • رنگ، لایت و بالیاژ تخصصی",
-    description:
-      "نمایش حرفه‌ای هارمونی رنگ، بالیاژ، آمبره و سلامت مو پس از دکلره؛ جذب مراجعه‌کنندگانی که به دنبال نمونه‌کار شفاف و مشاوره تخصصی هستند.",
-    ctaText: "بهینه‌سازی صفحه رنگ و لایت ←",
-    realisticBehaviorLabel: "نمایش عمق رنگ و تضاد نوری برای جذب مخاطب نمونه‌کارمحور",
-    metrics: [
-      { label: "جذابیت بصری", value: "۹۶٪" },
-      { label: "نرخ ذخیره پست", value: "+۳۲٪" },
-      { label: "مسیر تبدیل", value: "مشاوره دایرکت" },
-    ],
-    gradientOverlay: "from-orange-600/35 via-amber-950/50 to-[#090706]",
-    ringAccent: "#f59e0b",
-  },
-  {
-    levelNumber: 3,
-    id: "nails",
-    persianTitle: "ناخن",
-    englishHeadlineTop: "LEVEL 03 • NAILS",
-    englishHeadlineBottom: "SHARP CRAFT.",
-    badge: "سطح ۳ از ۴ • کاشت، ژلیش و طراحی ظریف",
-    description:
-      "تمرکز بر ظرافت مانیکور، استحکام کاشت و سرعت رزرو؛ ایده‌آل برای جذب مشتریان پرتکرار در هر محله از طریق سئو مکانی (GEO) و مدل مشتری‌یار.",
-    ctaText: "فعال‌سازی جذب مشتری ناخن ←",
-    realisticBehaviorLabel: "تمرکز بر ظرافت فرم و رزرو سریع دوره‌ای در محدوده سالن",
-    metrics: [
-      { label: "تکرار مراجعه", value: "بالا" },
-      { label: "سرعت رزرو", value: "فوری" },
-      { label: "مزیت GEO", value: "نزدیک من" },
-    ],
-    gradientOverlay: "from-yellow-600/25 via-stone-900/60 to-[#090706]",
-    ringAccent: "#fde047",
-  },
-  {
-    levelNumber: 4,
+    level: 2,
     id: "makeup",
-    persianTitle: "میکاپ",
-    englishHeadlineTop: "LEVEL 04 • MAKEUP",
-    englishHeadlineBottom: "ROYAL FINISH.",
-    badge: "سطح ۴ از ۴ • میکاپ و گریم حرفه‌ای",
+    faTitle: "میکاپ",
+    enSub: "ROYAL MAKEUP",
+    headlineTop: "STAGE 02 • BRIDAL & GLAM",
+    headlineMain: "LUXURY FINISH.",
     description:
-      "جلوه لوکس میکاپ و گریم با ماندگاری بالا و اعتمادسازی ویژه برای مراسم و مشتریان VIP؛ همراه با اولویت نمایش در پلن‌های حرفه‌ای و مشتری‌یار.",
-    ctaText: "مشاهده پلن‌های VIP / CIP میکاپ ←",
-    realisticBehaviorLabel: "نورپردازی سینمایی ویژه مشتریان ویژه و مناسبتی",
-    metrics: [
+      "نمایش حرفه‌ای میکاپ و گریم با ماندگاری بالا و اعتمادسازی ویژه برای مراسم و مشتریان VIP؛ همراه با بسته‌بندی معرفی تخصصی و مسیر رزرو مستقیم.",
+    ctaLabel: "فعال‌سازی مسیر جذب مشتری میکاپ",
+    behaviorDesc: "نورپردازی سینمایی گرم و ذرات درخشان متناسب با جلوه میکاپ",
+    accentHex: "#fbbf24",
+    glowRgb: "251, 191, 36",
+    packages: [
+      { name: "پکیج ویترین عروس و VIP", tag: "ارزش بالا", highlight: "اعتمادسازی بصری حرفه‌ای" },
+      { name: "پکیج قلاب و هوک ریلز", tag: "وایرال‌محور", highlight: "نگهداری ۳ ثانیه اول" },
+      { name: "پکیج CIP اختصاصی", tag: "پایش ۲۴/۷", highlight: "اولویت ویژه منطقه" },
+    ],
+    stats: [
       { label: "ارزش رزرو", value: "VIP / CIP" },
       { label: "اعتماد بصری", value: "۹۵٪" },
-      { label: "اولویت نمایش", value: "بالاترین سطح" },
+      { label: "مسیر تبدیل", value: "رزرو مستقیم" },
     ],
-    gradientOverlay: "from-amber-500/35 via-rose-950/30 to-[#090706]",
-    ringAccent: "#f97316",
+  },
+  {
+    level: 3,
+    id: "color-lights",
+    faTitle: "رنگ و لایت",
+    enSub: "COLOR & BALAYAGE",
+    headlineTop: "STAGE 03 • COLOR & LIGHTS",
+    headlineMain: "RICH TONES.",
+    description:
+      "نمایش چشم‌نواز ترکیب رنگ، لایت، بالیاژ و سلامت مو پس از دکلره؛ طراحی بسته‌بندی نمونه‌کار و کلمات کلیدی رنگ و لایت برای جذب مخاطب جستجوگر.",
+    ctaLabel: "بهینه‌سازی سئو رنگ و لایت",
+    behaviorDesc: "تغییر طیف نور و حرکت عمقی شیشه سرم رنگ برای نمایش هارمونی",
+    accentHex: "#fb923c",
+    glowRgb: "251, 146, 60",
+    packages: [
+      { name: "پکیج لایت و بالیاژ مدرن", tag: "نمونه‌کار محور", highlight: "نمایش شفاف تنالیته" },
+      { name: "پکیج سئو و GEO رنگ مو", tag: "رتبه‌سازی", highlight: "هم‌راستایی با جستجو" },
+      { name: "پکیج کلیک هوشمند CPC", tag: "هدفمند", highlight: "ورودی کلیک واقعی" },
+    ],
+    stats: [
+      { label: "جذابیت بصری", value: "۹۶٪" },
+      { label: "نرخ ذخیره پست", value: "+۳۲٪" },
+      { label: "نوع جذب", value: "مشاوره تخصصی" },
+    ],
+  },
+  {
+    level: 4,
+    id: "nails",
+    faTitle: "ناخن",
+    enSub: "NAIL ARTISTRY",
+    headlineTop: "STAGE 04 • NAIL CRAFT",
+    headlineMain: "SHARP DETAIL.",
+    description:
+      "تمرکز بر ظرافت مانیکور، استحکام کاشت و طراحی‌های منظم؛ بسته‌بندی ویژه رزرو سریع و تکرار مراجعه دوره‌ای مشتریان در محدوده سالن.",
+    ctaLabel: "شروع جذب سریع مشتری ناخن",
+    behaviorDesc: "حرکت دقیق و منظم حلقه‌های طلایی با تمرکز بر ظرافت جزئیات",
+    accentHex: "#facc15",
+    glowRgb: "250, 204, 21",
+    packages: [
+      { name: "پکیج کاشت و ژلیش محلی", tag: "تکرار بالا", highlight: "رزرو نوبت‌های دوره‌ای" },
+      { name: "پکیج مشتری‌یار محله", tag: "نزدیک من", highlight: "جذب ساکنین اطراف" },
+      { name: "پکیج اشتراک ۳ یا ۱۲ ماهه", tag: "به‌صرفه", highlight: "رشد پایدار سالانه" },
+    ],
+    stats: [
+      { label: "تکرار مراجعه", value: "بسیار بالا" },
+      { label: "سرعت رزرو", value: "فوری" },
+      { label: "مزیت محلی", value: "نزدیک من" },
+    ],
   },
 ];
 
 export default function RoyalCinematicHero() {
-  const [stageIndex, setStageIndex] = useState<number>(0);
-  const [parallax, setParallax] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [autoPlay, setAutoPlay] = useState<boolean>(true);
-  const wheelLockRef = useRef<number>(0);
+  const [activeIdx, setActiveIdx] = useState<number>(0);
+  const [autoCycle, setAutoCycle] = useState<boolean>(true);
+  const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const wheelLock = useRef<number>(0);
 
-  const currentLevel = FOUR_LEVELS[stageIndex];
+  const current = ORDERED_LEVELS[activeIdx];
 
   useEffect(() => {
-    if (!autoPlay) return;
-    const id = setInterval(() => {
-      setStageIndex((prev) => (prev + 1) % FOUR_LEVELS.length);
-    }, 6000);
-    return () => clearInterval(id);
-  }, [autoPlay]);
+    if (!autoCycle) return;
+    const t = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % ORDERED_LEVELS.length);
+    }, 6500);
+    return () => clearInterval(t);
+  }, [autoCycle]);
 
-  function handlePointerMove(e: React.PointerEvent<HTMLElement>) {
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    setParallax({ x: nx * 16, y: ny * -16 });
+    setTilt({ x: nx * 14, y: ny * -14 });
   }
 
-  function handlePointerLeave() {
-    setParallax({ x: 0, y: 0 });
-  }
-
-  function handleWheel(e: React.WheelEvent<HTMLElement>) {
+  function onWheel(e: React.WheelEvent<HTMLDivElement>) {
     const now = Date.now();
-    if (now - wheelLockRef.current < 550) return;
-    if (Math.abs(e.deltaY) < 28) return;
-    wheelLockRef.current = now;
-    setAutoPlay(false);
-    if (e.deltaY > 0) {
-      setStageIndex((prev) => (prev + 1) % FOUR_LEVELS.length);
-    } else {
-      setStageIndex((prev) => (prev - 1 + FOUR_LEVELS.length) % FOUR_LEVELS.length);
-    }
+    if (now - wheelLock.current < 500 || Math.abs(e.deltaY) < 25) return;
+    wheelLock.current = now;
+    setAutoCycle(false);
+    setActiveIdx((prev) =>
+      e.deltaY > 0
+        ? (prev + 1) % ORDERED_LEVELS.length
+        : (prev - 1 + ORDERED_LEVELS.length) % ORDERED_LEVELS.length
+    );
   }
 
-  function goToWorkspace() {
-    const target = document.getElementById("royal-suite-anchor");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+  function jumpToDashboard() {
+    const el = document.getElementById("royal-suite-anchor");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   }
 
   return (
-    <section
+    <div
       dir="rtl"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onWheel={handleWheel}
-      onMouseEnter={() => setAutoPlay(false)}
-      className="relative w-full min-h-[86vh] bg-[#090706] text-stone-100 overflow-hidden border-b border-amber-500/25 flex flex-col justify-between"
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+      onWheel={onWheel}
+      onMouseEnter={() => setAutoCycle(false)}
+      style={{
+        background:
+          "radial-gradient(circle at 50% 20%, rgba(217, 119, 6, 0.24) 0%, rgba(20, 14, 10, 0.96) 52%, #080605 100%)",
+        color: "#f5f5f4",
+        borderBottom: "1px solid rgba(251, 191, 36, 0.25)",
+        position: "relative",
+        overflow: "hidden",
+        padding: "20px 16px 28px",
+        fontFamily: "inherit",
+      }}
     >
-      {/* Dynamic Cinematic Background Glow */}
-      <div
-        className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${currentLevel.gradientOverlay} transition-all duration-700`}
-      />
-      <div
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[420px] rounded-full blur-3xl opacity-45 transition-transform duration-300"
-        style={{
-          background: `radial-gradient(circle, ${currentLevel.ringAccent}55 0%, rgba(180,83,9,0.16) 52%, rgba(9,7,6,0) 75%)`,
-          transform: `translate3d(${parallax.x * 1.3}px, ${parallax.y * 1.3}px, 0)`,
-        }}
-      />
+      <style>{`
+        @keyframes royalFloat {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-9px); }
+        }
+        @keyframes royalPulseRing {
+          0%, 100% { opacity: 0.55; transform: scale(1); }
+          50% { opacity: 0.95; transform: scale(1.03); }
+        }
+        .royal-float-box {
+          animation: royalFloat 4.2s ease-in-out infinite;
+        }
+        .royal-pulse-ring {
+          animation: royalPulseRing 3.6s ease-in-out infinite;
+        }
+      `}</style>
 
-      {/* Top Clean Navigation & 4-Stage Progress Bar */}
-      <header className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-5 pb-4 border-b border-white/10 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-sm sm:text-base font-black tracking-wide text-amber-300">
+      <div style={{ maxWidth: "1200px", margin: "0 auto", position: "relative", zIndex: 2 }}>
+        {/* Top Bar */}
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            paddingBottom: "14px",
+            borderBottom: "1px solid rgba(255,255,255,0.1)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <span style={{ fontWeight: 900, fontSize: "15px", color: "#fcd34d" }}>
               ROYAL SALON • رویالموتورز
             </span>
-            <span className="hidden md:inline-block text-xs text-stone-400">
-              مسیر ۴ سطحی تخصصی: کراتین مو ← رنگ مو ← ناخن ← میکاپ
+            <span style={{ fontSize: "12px", color: "#d6d3d1" }}>
+              ترتیب ۴ سطح: کراتین مو ← میکاپ ← رنگ و لایت ← ناخن
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             <button
               type="button"
-              onClick={() => setAutoPlay((v) => !v)}
-              className="px-3 py-1.5 rounded-full text-xs bg-white/5 hover:bg-white/10 border border-white/15 text-stone-200 transition"
+              onClick={() => setAutoCycle((v) => !v)}
+              style={{
+                padding: "7px 14px",
+                borderRadius: "999px",
+                border: "1px solid rgba(255,255,255,0.18)",
+                background: "rgba(255,255,255,0.06)",
+                color: "#f5f5f4",
+                fontSize: "12px",
+                cursor: "pointer",
+              }}
             >
-              {autoPlay ? "مکث حرکت خودکار" : "پخش خودکار ۴ سطح"}
+              {autoCycle ? "توقف حرکت خودکار" : "پخش خودکار ۴ سطح"}
             </button>
             <button
               type="button"
-              onClick={goToWorkspace}
-              className="px-4 py-1.5 rounded-full text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-neutral-950 transition"
+              onClick={jumpToDashboard}
+              style={{
+                padding: "7px 16px",
+                borderRadius: "999px",
+                border: "none",
+                background: "#fbbf24",
+                color: "#111827",
+                fontWeight: 900,
+                fontSize: "12px",
+                cursor: "pointer",
+              }}
             >
-              ورود به داشبورد و ثبت‌نام
+              ورود به پنل ۲۴/۷ و ثبت‌نام
             </button>
           </div>
         </div>
 
-        {/* 4-Step Segmented Indicator */}
-        <div className="grid grid-cols-4 gap-2">
-          {FOUR_LEVELS.map((lvl, idx) => {
-            const active = idx === stageIndex;
-            const passed = idx < stageIndex;
+        {/* Step Bar (1. Keratin -> 2. Makeup -> 3. Color & Lights -> 4. Nails) */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(135px, 1fr))",
+            gap: "8px",
+            marginTop: "14px",
+          }}
+        >
+          {ORDERED_LEVELS.map((lvl, idx) => {
+            const isSelected = idx === activeIdx;
             return (
               <button
                 key={lvl.id}
                 type="button"
                 onClick={() => {
-                  setAutoPlay(false);
-                  setStageIndex(idx);
+                  setAutoCycle(false);
+                  setActiveIdx(idx);
                 }}
-                className="group text-right space-y-1.5 focus:outline-none"
+                style={{
+                  textAlign: "right",
+                  padding: "10px 12px",
+                  borderRadius: "14px",
+                  cursor: "pointer",
+                  border: isSelected
+                    ? `1.5px solid ${current.accentHex}`
+                    : "1px solid rgba(255,255,255,0.1)",
+                  background: isSelected
+                    ? `rgba(${current.glowRgb}, 0.22)`
+                    : "rgba(255,255,255,0.03)",
+                  color: "#ffffff",
+                  transition: "all 0.25s ease",
+                }}
               >
-                <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                  <div
-                    className={`h-full transition-all duration-500 ${
-                      active
-                        ? "w-full bg-amber-400"
-                        : passed
-                        ? "w-full bg-amber-500/50"
-                        : "w-0 bg-amber-400/40"
-                    }`}
-                  />
-                </div>
-                <div className="flex items-center justify-between text-[11px] sm:text-xs">
-                  <span className={active ? "font-black text-amber-300" : "text-stone-400 group-hover:text-stone-200"}>
-                    ۰{lvl.levelNumber}. {lvl.persianTitle}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span
+                    style={{
+                      fontWeight: 900,
+                      fontSize: "13px",
+                      color: isSelected ? "#fde68a" : "#e7e5e4",
+                    }}
+                  >
+                    {lvl.level}. {lvl.faTitle}
                   </span>
+                  <span style={{ fontSize: "11px", color: "#a8a29e" }}>سطح ۰{lvl.level}</span>
+                </div>
+                <div
+                  style={{
+                    marginTop: "6px",
+                    height: "4px",
+                    borderRadius: "999px",
+                    background: "rgba(255,255,255,0.12)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      height: "100%",
+                      width: idx <= activeIdx ? "100%" : "0%",
+                      background: lvl.accentHex,
+                      transition: "width 0.35s ease",
+                    }}
+                  />
                 </div>
               </button>
             );
           })}
         </div>
-      </header>
 
-      {/* Main Stage: Typography + Realistic Interactive Visual */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 my-auto">
-        <div className="lg:col-span-7 space-y-5 text-right">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs font-bold">
-            <span>{currentLevel.badge}</span>
-          </div>
-
-          <div dir="ltr" className="text-left space-y-1">
-            <div className="text-xs sm:text-sm font-extrabold tracking-widest text-amber-300/90">
-              {currentLevel.englishHeadlineTop}
-            </div>
-            <div className="text-4xl sm:text-6xl font-black tracking-tight text-white leading-none">
-              {currentLevel.englishHeadlineBottom}
-            </div>
-          </div>
-
-          <h1 className="text-xl sm:text-3xl font-black text-amber-200">
-            تخصص در {currentLevel.persianTitle} برای جذب مشتری واقعی و صدرنشینی در گوگل و هوش مصنوعی
-          </h1>
-
-          <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-2xl">
-            {currentLevel.description}
-          </p>
-
-          {/* Realistic Stage Metrics */}
-          <div className="grid grid-cols-3 gap-3 max-w-xl">
-            {currentLevel.metrics.map((m, i) => (
-              <div
-                key={i}
-                className="rounded-2xl bg-black/50 border border-white/10 p-3 backdrop-blur-md"
+        {/* Main Stage Content */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+            gap: "24px",
+            alignItems: "center",
+            marginTop: "24px",
+          }}
+        >
+          {/* Text & Stats */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <span
+                style={{
+                  padding: "4px 12px",
+                  borderRadius: "999px",
+                  background: `rgba(${current.glowRgb}, 0.18)`,
+                  border: `1px solid rgba(${current.glowRgb}, 0.45)`,
+                  color: "#fde68a",
+                  fontSize: "12px",
+                  fontWeight: 800,
+                }}
               >
-                <div className="text-[11px] text-stone-400">{m.label}</div>
-                <div className="text-sm sm:text-base font-black text-amber-300 mt-0.5">{m.value}</div>
+                سطح {current.level} از ۴ • {current.faTitle}
+              </span>
+              <span dir="ltr" style={{ fontSize: "11px", color: "#d6d3d1", letterSpacing: "0.06em" }}>
+                {current.headlineTop}
+              </span>
+            </div>
+
+            <div dir="ltr" style={{ textAlign: "left" }}>
+              <div
+                style={{
+                  fontSize: "clamp(30px, 5vw, 52px)",
+                  fontWeight: 900,
+                  lineHeight: 1.05,
+                  color: "#fef3c7",
+                  textShadow: `0 8px 28px rgba(${current.glowRgb}, 0.35)`,
+                }}
+              >
+                {current.headlineMain}
+              </div>
+            </div>
+
+            <h1 style={{ margin: 0, fontSize: "clamp(19px, 3vw, 28px)", fontWeight: 900, color: "#fde68a" }}>
+              تخصص در {current.faTitle} برای دیده‌شدن در گوگل، هوش مصنوعی و جذب مشتری واقعی
+            </h1>
+
+            <p style={{ margin: 0, fontSize: "13px", lineHeight: 1.8, color: "#e7e5e4" }}>
+              {current.description}
+            </p>
+
+            {/* 3 Metrics Row */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: "10px",
+                marginTop: "4px",
+              }}
+            >
+              {current.stats.map((st, i) => (
+                <div
+                  key={i}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: "14px",
+                    background: "rgba(0,0,0,0.45)",
+                    border: "1px solid rgba(255,255,255,0.12)",
+                  }}
+                >
+                  <div style={{ fontSize: "11px", color: "#a8a29e" }}>{st.label}</div>
+                  <div style={{ fontSize: "15px", fontWeight: 900, color: "#fcd34d", marginTop: "3px" }}>
+                    {st.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Action & Arrows */}
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginTop: "6px" }}>
+              <button
+                type="button"
+                onClick={jumpToDashboard}
+                style={{
+                  padding: "11px 20px",
+                  borderRadius: "12px",
+                  border: `1px solid ${current.accentHex}`,
+                  background: `rgba(${current.glowRgb}, 0.22)`,
+                  color: "#fef3c7",
+                  fontWeight: 900,
+                  fontSize: "13px",
+                  cursor: "pointer",
+                }}
+              >
+                {current.ctaLabel} ←
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoCycle(false);
+                  setActiveIdx((prev) => (prev - 1 + ORDERED_LEVELS.length) % ORDERED_LEVELS.length);
+                }}
+                style={{
+                  padding: "10px 14px",
+                  borderRadius: "12px",
+                  border: "1px solid rgba(255,255,255,0.18)",
+                  background: "rgba(255,255,255,0.06)",
+                  color: "#fde68a",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                مرحله قبل
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAutoCycle(false);
+                  setActiveIdx((prev) => (prev + 1) % ORDERED_LEVELS.length);
+                }}
+                style={{
+                  padding: "10px 14px",
+                  borderRadius: "12px",
+                  border: "1px solid rgba(255,255,255,0.18)",
+                  background: "rgba(255,255,255,0.06)",
+                  color: "#fde68a",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                مرحله بعد
+              </button>
+            </div>
+          </div>
+
+          {/* Interactive Luxury Bottle / Stage Visual (inspired by the video) */}
+          <div style={{ display: "flex", justifyContent: "center", alignItems: "center", padding: "8px 0" }}>
+            <div
+              className="royal-float-box"
+              style={{
+                transform: `perspective(900px) rotateY(${tilt.x}deg) rotateX(${tilt.y}deg)`,
+                transition: "transform 0.2s ease-out",
+                width: "290px",
+                maxWidth: "100%",
+                borderRadius: "24px",
+                padding: "22px",
+                background:
+                  "linear-gradient(160deg, rgba(255,255,255,0.12) 0%, rgba(28,19,12,0.88) 55%, rgba(10,8,6,0.96) 100%)",
+                border: `1px solid rgba(${current.glowRgb}, 0.45)`,
+                boxShadow: `0 20px 55px rgba(${current.glowRgb}, 0.22)`,
+                textAlign: "center",
+              }}
+            >
+              <svg viewBox="0 0 240 220" style={{ width: "100%", height: "190px", display: "block", margin: "0 auto" }}>
+                <defs>
+                  <linearGradient id="goldWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fef08a" stopOpacity="0.95" />
+                    <stop offset="55%" stopColor={current.accentHex} stopOpacity="0.85" />
+                    <stop offset="100%" stopColor="#9a3412" stopOpacity="0.15" />
+                  </linearGradient>
+                  <linearGradient id="flaconBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#fef3c7" stopOpacity="0.45" />
+                    <stop offset="50%" stopColor="#d97706" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#271509" stopOpacity="0.9" />
+                  </linearGradient>
+                </defs>
+
+                {/* Swirling golden arc */}
+                <ellipse
+                  className="royal-pulse-ring"
+                  cx="120"
+                  cy="132"
+                  rx="96"
+                  ry="32"
+                  fill="none"
+                  stroke="url(#goldWaveGrad)"
+                  strokeWidth="4.5"
+                />
+
+                {/* Luxury bottle silhouette */}
+                <rect x="103" y="18" width="34" height="20" rx="5" fill="#fbbf24" />
+                <rect x="108" y="38" width="24" height="10" rx="2" fill="#92400e" />
+                <rect
+                  x="78"
+                  y="48"
+                  width="84"
+                  height="118"
+                  rx="20"
+                  fill="url(#flaconBodyGrad)"
+                  stroke="#fcd34d"
+                  strokeWidth="1.8"
+                />
+                <circle cx="120" cy="108" r="24" fill="rgba(12,10,9,0.75)" stroke="#fbbf24" strokeWidth="1.4" />
+                <text x="120" y="105" textAnchor="middle" fill="#fde68a" fontSize="9" fontWeight="bold">
+                  0{current.level}
+                </text>
+                <text x="120" y="118" textAnchor="middle" fill="#fbbf24" fontSize="8" fontWeight="bold">
+                  {current.enSub.split(" ")[0]}
+                </text>
+              </svg>
+
+              <div style={{ fontWeight: 900, fontSize: "16px", color: "#fde68a", marginTop: "6px" }}>
+                {current.faTitle}
+              </div>
+              <div style={{ fontSize: "12px", color: "#d6d3d1", marginTop: "6px", lineHeight: 1.6 }}>
+                {current.behaviorDesc}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Attractive Packages Box for the Active Level */}
+        <div
+          style={{
+            marginTop: "22px",
+            padding: "16px",
+            borderRadius: "20px",
+            background: "rgba(0, 0, 0, 0.42)",
+            border: "1px solid rgba(251, 191, 36, 0.25)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "8px",
+              marginBottom: "12px",
+            }}
+          >
+            <span style={{ fontWeight: 900, fontSize: "14px", color: "#fde68a" }}>
+              بسته‌بندی‌های پیشنهادی سطح {current.level} ({current.faTitle})
+            </span>
+            <span style={{ fontSize: "11px", color: "#a8a29e" }}>
+              قابل ترکیب با اشتراک ۱، ۳ و ۱۲ ماهه، VIP / CIP و مشتری‌یار
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+              gap: "12px",
+            }}
+          >
+            {current.packages.map((pkg, idx) => (
+              <div
+                key={idx}
+                onClick={jumpToDashboard}
+                style={{
+                  cursor: "pointer",
+                  padding: "14px",
+                  borderRadius: "16px",
+                  background: "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(0,0,0,0.65))",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "6px" }}>
+                  <span style={{ fontWeight: 800, fontSize: "13px", color: "#ffffff" }}>{pkg.name}</span>
+                  <span
+                    style={{
+                      fontSize: "10px",
+                      fontWeight: 800,
+                      padding: "2px 8px",
+                      borderRadius: "999px",
+                      background: `rgba(${current.glowRgb}, 0.2)`,
+                      color: "#fde68a",
+                    }}
+                  >
+                    {pkg.tag}
+                  </span>
+                </div>
+                <div style={{ fontSize: "12px", color: "#d6d3d1" }}>{pkg.highlight}</div>
               </div>
             ))}
           </div>
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={goToWorkspace}
-              className="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-xs sm:text-sm transition shadow-lg shadow-amber-500/20"
-            >
-              {currentLevel.ctaText}
-            </button>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="سطح قبلی"
-                onClick={() => {
-                  setAutoPlay(false);
-                  setStageIndex((prev) => (prev - 1 + FOUR_LEVELS.length) % FOUR_LEVELS.length);
-                }}
-                className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-amber-200 font-bold transition"
-              >
-                →
-              </button>
-              <button
-                type="button"
-                aria-label="سطح بعدی"
-                onClick={() => {
-                  setAutoPlay(false);
-                  setStageIndex((prev) => (prev + 1) % FOUR_LEVELS.length);
-                }}
-                className="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-amber-200 font-bold transition"
-              >
-                ←
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Interactive Luxury Stage Emblem */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center">
-          <div
-            className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl bg-gradient-to-b from-white/10 to-black/70 border border-amber-400/30 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center shadow-2xl transition-transform duration-200"
-            style={{
-              transform: `perspective(900px) rotateY(${parallax.x}deg) rotateX(${parallax.y}deg)`,
-            }}
-          >
-            <div
-              className="w-24 h-24 rounded-2xl flex items-center justify-center text-3xl font-black mb-4 border"
-              style={{
-                borderColor: currentLevel.ringAccent,
-                backgroundColor: "rgba(0,0,0,0.55)",
-                color: currentLevel.ringAccent,
-              }}
-            >
-              0{currentLevel.levelNumber}
-            </div>
-            <div className="text-2xl font-black text-white">{currentLevel.persianTitle}</div>
-            <div className="text-xs text-amber-200/90 mt-2 leading-relaxed">
-              {currentLevel.realisticBehaviorLabel}
-            </div>
-          </div>
         </div>
       </div>
-
-      {/* Bottom 4 Level Cards in Exact Order: Keratin -> Color -> Nails -> Makeup */}
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {FOUR_LEVELS.map((lvl, idx) => {
-            const active = idx === stageIndex;
-            return (
-              <button
-                key={lvl.id}
-                type="button"
-                onClick={() => {
-                  setAutoPlay(false);
-                  setStageIndex(idx);
-                }}
-                className={`text-right rounded-2xl p-3.5 sm:p-4 border transition-all backdrop-blur-md ${
-                  active
-                    ? "bg-amber-500/20 border-amber-400 shadow-lg shadow-amber-500/15"
-                    : "bg-black/50 border-white/10 hover:border-amber-400/40"
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-black text-amber-300">
-                    {lvl.levelNumber}. {lvl.persianTitle}
-                  </span>
-                  <span className="text-[11px] text-stone-400">{lvl.englishHeadlineTop.split("•")[1]?.trim()}</span>
-                </div>
-                <p className="text-[11px] text-stone-300 mt-1.5 line-clamp-2">
-                  {lvl.badge}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </section>
+    </div>
   );
 }
